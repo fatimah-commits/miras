@@ -72,11 +72,17 @@ function autoCalibrate(rgba,W,H,box,opts){
   const tryRows=(half)=>{ const Cn=L.filter(q=>Math.abs(q.u-uc)<half*p0).sort((a,b)=>a.v-b.v); if(Cn.length<30) return null;
     const rows=[]; let cur=[Cn[0]]; for(let i=1;i<Cn.length;i++){ if(Cn[i].v-Cn[i-1].v>0.45*p0){ rows.push(cur); cur=[]; } cur.push(Cn[i]); } rows.push(cur);
     const R=rows.filter(r=>r.length>=Math.max(3,half*0.5)).map(r=>({v:median(r.map(q=>q.v)),n:r.length}));
-    // find 5 rows, gap ~3p, 5 rows
-    for(let i=0;i+9<R.length;i++){ let ok=true; const d=k=>R[i+k+1].v-R[i+k].v; const pl=(R[i+4].v-R[i].v)/4;
-      if(pl<0.7*p0||pl>1.4*p0) continue;
-      for(let k=0;k<9;k++){ const e=k===4?3:1; if(Math.abs(d(k)-e*pl)>0.3*pl*(k===4?1.6:1)) { ok=false; break; } }
-      if(ok) return {R,i,pl}; }
+    // find 5 rows, gap ~3p, 5 rows. Printed column numbers or the channel edge can show up as one more "row"
+    // between the real ones (seen on a real 63-column board, Dec 6): take row 0 and row 1 from any two rows one pitch
+    // apart, then look for each of the other eight rows where it must be, skipping whatever lies in between.
+    let best=null;
+    for(let i=0;i<R.length;i++) for(let j=i+1;j<R.length;j++){ const pl=R[j].v-R[i].v; if(pl<0.7*p0) continue; if(pl>1.4*p0) break;
+      const pick=[R[i]]; let ok=true, err=0, sup=R[i].n, pitch=pl;
+      for(let k=1;k<10;k++){ const want=R[i].v+ROW_Y[k]*pitch, tol=0.3*pitch*(k>=5?1.6:1); let b=null, bd=tol;
+        for(const q of R){ const d=Math.abs(q.v-want); if(d<bd){ bd=d; b=q; } }
+        if(!b || pick.includes(b)){ ok=false; break; } pick.push(b); err+=bd; sup+=b.n; if(k<=4) pitch=(b.v-R[i].v)/ROW_Y[k]; }
+      if(ok && (!best || sup>best.sup || (sup===best.sup && err<best.err))) best={sup, err, pick, pl:(pick[4].v-pick[0].v)/4}; }
+    if(best) return {R:best.pick, i:0, pl:best.pl};
     return null; };
   const rr=tryRows(9)||tryRows(6)||tryRows(14); if(!rr) return {ok:false,why:'rows_not_found'};
   const rowV=[]; for(let k=0;k<10;k++) rowV.push(rr.R[rr.i+k].v);
@@ -99,17 +105,25 @@ function autoCalibrate(rgba,W,H,box,opts){
   const all=pts; let S2=[],D2=[],rms=0;
   for(let it=0;it<14;it++){ const Hi=inv3(Hm); if(!Hi) return {ok:false,why:'fit'}; S2=[];D2=[]; let se=0; const reach=10+it*5;
     for(const p of all){ const [bxq,byq]=ap(Hi,p[0],p[1]); const c=Math.round(bxq); if(Math.abs(c)>reach) continue; let r=-1,bd=0.3; for(let k=0;k<10;k++){ const d=Math.abs(byq-ROW_Y[k]); if(d<bd){bd=d;r=k;} } if(r<0||Math.abs(bxq-c)>0.3) continue;
-      S2.push([c,ROW_Y[r],p[3]]); D2.push([p[0],p[1]]); const e=ap(Hm,c,ROW_Y[r]); se+=(e[0]-p[0])**2+(e[1]-p[1])**2; }
+      S2.push([c,ROW_Y[r],p[3],p[2],bxq-c]); D2.push([p[0],p[1]]); const e=ap(Hm,c,ROW_Y[r]); se+=(e[0]-p[0])**2+(e[1]-p[1])**2; }
     if(S2.length<40) return {ok:false,why:'few_inliers',n:S2.length}; rms=Math.sqrt(se/S2.length); const Hn=fitH(S2,D2); if(!Hn) break; Hm=Hn; }
   // column range actually occupied (a column counts when >=4 of its 10 holes were seen)
   const cnt=new Map(); S2.forEach(s=>cnt.set(s[0],(cnt.get(s[0])||0)+1)); const colsSeen=[...cnt.entries()].filter(e=>e[1]>=4).map(e=>e[0]).sort((a,b)=>a-b);
   if(!colsSeen.length) return {ok:false,why:'cols'}; let c0=colsSeen[0], c1=colsSeen[colsSeen.length-1], n=c1-c0+1;
-  // printed row letters beside column 1 / the last column can look like one more column of holes: they are greyer than holes.
-  { const dark=new Map(); S2.forEach(s=>{ const e=dark.get(s[0])||[]; e.push(s[2]); dark.set(s[0],e); }); const dm=c=>median(dark.get(c)||[255]);
-    const mid=median(colsSeen.slice(3,-3).map(dm)); let guard=0;
+  // Printed row letters beside column 1 / the last column can look like one more column of holes. They are told from
+  // holes by how they differ from the hole column next to them: not exactly one pitch away, a blob of another size,
+  // another grey, or rows missing. (Until Dec 6 only the grey was used; on a real board with bold letters that removed a
+  // real column and kept the letters, so every hole was read one column off.)
+  { const by=new Map(); S2.forEach(s=>{ const e=by.get(s[0])||[]; e.push(s); by.set(s[0],e); });
+    const md=(c,k)=>median((by.get(c)||[]).map(s=>s[k])), num=c=>(by.get(c)||[]).length;
+    const odd=(c,dir)=>{ const a=c+dir, inner=[a,a+dir,a+2*dir]; if(!by.has(c)||!by.has(a)) return 0;
+      const ar=md(c,3)/Math.max(1,median(inner.map(q=>md(q,3)))), dk=Math.abs(md(c,2)-median(inner.map(q=>md(q,2)))), dx=Math.abs(md(c,4)-md(a,4));
+      return (dx>0.09?1:0)+((ar>1.5||ar<0.67)?1:0)+(dk>12?1:0)+(num(c)<=num(a)-1?0.5:0); };
     if(n===65||n===32){ c0++; c1--; n-=2; }   // letters are printed on both ends: both extra columns are letters
-    while((n===64||n===65||n===31||n===32) && guard++<2){ const a=dm(c0), b=dm(c1); const worst=a>=b?c0:c1, w=Math.max(a,b), other=Math.min(a,b);
-      if(w>mid+18 && w>other+10){ if(worst===c0) c0++; else c1--; n=c1-c0+1; } else break; } }
+    else if(n===64||n===31){ const a=odd(c0,1), b=odd(c1,-1);
+      if(a>=1.5 && a>=b+1){ c0++; n--; } else if(b>=1.5 && b>=a+1){ c1--; n--; } }
+    else if(n===63||n===30){ // a letter column counted while a real end column is hidden would also give 63: refuse it
+      const a=odd(c0,1), b=odd(c1,-1); if(Math.max(a,b)>=2 && Math.abs(a-b)>=1.5) return {ok:false,why:'cols_partial_'+(n-1)}; } }
   let cols = (n>=60&&n<=63)?63 : (n>=28&&n<=30)?30 : 0; if(!cols) return {ok:false,why:'cols_'+n,dbg:[...cnt.entries()].sort((a,b)=>a[0]-b[0]).map(e=>e[1]).join(' '),taps:[[c0,0],[c1,0],[c1,11],[c0,11]].map(q=>ap(Hm,q[0],q[1])),colsDbg:n};
   if(n<cols){ // some end columns hidden: we cannot know which side, refuse unless caller allows
     return {ok:false,why:'cols_partial_'+n}; }
