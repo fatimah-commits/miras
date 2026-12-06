@@ -15,7 +15,7 @@ jobs:
         run: node tests/app/circuit.test.mjs
       - name: Camera coach logic + pre-power safety gate
         run: node tests/coach-logic.test.js && node tests/coach-gate.test.mjs && node tests/coach-place.test.js
-      # Pinned: from CLI 3.3 on, `supabase init` writes supabase/config.jsonc, and the sed below edits config.toml.
+      # Pinned: newer CLIs (checked with 3.5.0) make `supabase init` write supabase/config.jsonc, and the sed below edits config.toml.
       # 3.2.0 is the version this job last passed with (Nov 20, 2026).
       - uses: supabase/setup-cli@v1
         with: { version: 3.2.0 }
