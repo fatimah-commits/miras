@@ -148,7 +148,16 @@ function autoCalibrate(rgba,W,H,box,opts){
   const ref=opts.near||[W/2,H*2]; const dist=y=>{ const m=toImg((cols-1)/2,y); return Math.hypot(m[0]-ref[0],m[1]-ref[1]); };
   let useNeg = rn && (!rp || dist(-3)<dist(14));
   // a side whose red and blue lines were read clearly wins over one where they were not
-  const clear=q=>!!(q&&q.plus!=null); if(clear(polN)!==clear(polP)) useNeg=clear(polN);
+  const clear=q=>!!(q&&q.plus!=null);
+  if(opts.sticky && opts.near && rn && rp){
+    // Re-calibrating in the middle of a session: stay on the side nearest opts.near (the rails the session already uses).
+    // Parts already on the board can hide a printed line; then the polarity known from the first calibration is kept
+    // (opts.plusOuter: the + row is the one farther from the main area). Jumping to the other side would restart the session.
+    if(!clear(useNeg?polN:polP) && typeof opts.plusOuter==='boolean'){
+      if(useNeg){ const [o,i]=rn; polN = opts.plusOuter ? {plus:o,minus:i} : {plus:i,minus:o}; }
+      else { const [i,o]=rp; polP = opts.plusOuter ? {plus:o,minus:i} : {plus:i,minus:o}; } }
+    if(!clear(useNeg?polN:polP)) return {ok:false,why:'rails_unclear'};
+  } else if(clear(polN)!==clear(polP)) useNeg=clear(polN);
   if(!rn&&!rp) { const taps=[[0,0],[cols-1,0],[cols-1,11],[0,11]].map(q=>toImg(q[0],q[1])); return {ok:true,cols,taps,rails:null,inliers:S2.length,rms,pitchPx}; }
   let taps, rails;
   if(useNeg){ taps=[[0,0],[cols-1,0],[cols-1,11],[0,11]].map(q=>toImg(q[0],q[1])); rails=polN; }
