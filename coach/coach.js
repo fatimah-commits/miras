@@ -180,6 +180,16 @@ loadState();
 
 /* ---------------- YOLO (same pre/post-processing as lab/) ---------------- */
 const SZ=640; const lbC=document.createElement('canvas'); lbC.width=lbC.height=SZ; const lbG=lbC.getContext('2d',{willReadFrequently:true});
+/* A resistor or an LED is a few holes long. On a real board (Dec 6) the model once called the WHOLE board «اللمبة»:
+   that box hid every column from the wire check and drew a wrong frame. A part box far bigger than any part is not
+   a part: it is dropped (the model itself is not changed; a missing detection only ever makes the gate stricter). */
+const PART_MAX_LEN = 16, PART_MAX_AREA = 90;   // board units (hole pitches); a resistor with long legs spans ~10
+function partSized(d){
+  if((d.cls!=='resistor' && d.cls!=='led') || !S.H) return true;
+  const c=[[d.x1,d.y1],[d.x2,d.y1],[d.x2,d.y2],[d.x1,d.y2]].map(p=>toBoard(p[0],p[1])); if(!c.every(p=>Number.isFinite(p[0])&&Number.isFinite(p[1]))) return true;
+  const w=Math.max(...c.map(p=>p[0]))-Math.min(...c.map(p=>p[0])), h=Math.max(...c.map(p=>p[1]))-Math.min(...c.map(p=>p[1]));
+  return Math.max(w,h)<=PART_MAX_LEN && w*h<=PART_MAX_AREA;
+}
 async function detect(){
   if(!session || S.detBusy || !S.src) return;
   S.detBusy=true; const t0=performance.now();
@@ -192,7 +202,7 @@ async function detect(){
     const t=out[session.outputNames[0]], a=t.data, N=t.dims[1], res=[];
     for(let i=0;i<N;i++){ const s=a[i*6+4]; if(s<0.35) continue;
       res.push({cls:NAMES[a[i*6+5]|0], s, x1:Math.max(0,(a[i*6]-dx)/r), y1:Math.max(0,(a[i*6+1]-dy)/r), x2:Math.min(w,(a[i*6+2]-dx)/r), y2:Math.min(h,(a[i*6+3]-dy)/r)}); }
-    S.dets=res; S.detAt=performance.now(); S.detMs=Math.round(S.detAt-t0);
+    S.dets=res.filter(partSized); S.detAt=performance.now(); S.detMs=Math.round(S.detAt-t0);
   }catch(e){ console.error(e); }
   S.detBusy=false;
 }
@@ -420,11 +430,20 @@ function skinNear(R, x, y){ // a finger (skin colour that is new / still moving)
   const r=Math.max(2,Math.round(R.P*0.6)), ci=bx2i(R,x), cj=by2j(R,y), A=S.skinAge;
   for(let j=cj-r;j<=cj+r;j++) for(let i=ci-r;i<=ci+r;i++){ if(i<0||j<0||i>=R.RW||j>=R.RH) continue; const o=j*R.RW+i, c=R.cls[o];
     if(c!==128 && (c&4) && !(S.ref&&S.ref.skin[o]) && (!A || A[o]<SKIN_STILL_FRAMES)) return true; } return false; }
+const EARLY_MAX_HOLES = 2, EARLY_CLEAR_MS = 1500;
 function earlyPart(R, img, k){
   const id=S.step&&S.step.id, bad = id==='resistor' ? '-' : id==='led' ? '+' : null; if(!bad || S.mode==='test') return null;
+  // Seen on a real board (Dec 6): a thumb's shadow, or the overlay drifting while the iPad is held by hand, makes MANY
+  // holes of the rail look covered at once and the warning fired with no part near. One leg covers one hole (two with
+  // its shadow), so: tracking must be sound, and the covered holes must be one small spot. Otherwise say nothing.
+  if(!S.track.ok || S.needRecal) return null;
+  const hit=[]; let seen=0;
   for(const h of (S.holeList||[])){ if(h.rail!==bad) continue; const key=B.holeKey(h); if(S.stepBase && S.stepBase.has(key)) continue;
-    const c=holeCoverOf(img,k,h,R.gain); if(c!=null && c>0.75 && !skinNear(R,h.col-1,holeY(h))) return {h, code: id==='resistor' ? 'early_resistor_minus' : 'early_led_plus'}; }
-  return null;
+    const c=holeCoverOf(img,k,h,R.gain); if(c==null) continue; seen++;
+    if(c>0.75 && !skinNear(R,h.col-1,holeY(h))){ hit.push(h); if(hit.length>EARLY_MAX_HOLES) return null; } }
+  if(!hit.length || seen<8) return null;
+  if(Math.max(...hit.map(h=>h.col))-Math.min(...hit.map(h=>h.col))>EARLY_MAX_HOLES) return null;
+  return {h:hit[0], code: id==='resistor' ? 'early_resistor_minus' : 'early_led_plus'};
 }
 function evidence(R, img, k){
   const ev={view:S.view, railEnds:railEnds(R)};
@@ -651,8 +670,8 @@ async function saveToAccount(sess){
 }
 
 /* ---------------- setup (calibration) ---------------- */
-const AUTO_TXT='وجّه الكاميرا إلى اللوحة كاملة وثبّتها. أتعرّف على الفتحات وخطي الطاقة تلقائياً…';
-const AUTO_WHY={few_holes:'لا أرى فتحات اللوحة بوضوح. قرّب الكاميرا أو زد الإضاءة.', no_lattice:'لا أرى فتحات اللوحة بوضوح. قرّب الكاميرا أو زد الإضاءة.', rows_not_found:'أرى فتحات لكن لا أميّز صفوف اللوحة. اجعل اللوحة كلها داخل الصورة.', cols_partial:'جزء من اللوحة خارج الصورة أو مغطّى. أظهر اللوحة كاملة.'};
+const AUTO_TXT='اللوحة يجب أن تكون فارغة الآن: أزل أي قطعة أو سلك عنها. وجّه الكاميرا إلى اللوحة كاملة وثبّتها. أتعرّف على الفتحات وخطي الطاقة تلقائياً…';
+const AUTO_WHY={few_holes:'لا أرى فتحات اللوحة بوضوح. قرّب الكاميرا أو زد الإضاءة.', no_lattice:'لا أرى فتحات اللوحة بوضوح. قرّب الكاميرا أو زد الإضاءة.', rows_not_found:'أرى فتحات لكن لا أميّز صفوف اللوحة. اجعل اللوحة كلها داخل الصورة.', rails_unclear:'لا أرى الخطين الأحمر والأزرق لخطي الطاقة المستخدمين بوضوح. أبعد اليد عنهما.', cols_partial:'جزء من اللوحة خارج الصورة أو مغطّى. أظهر اللوحة كاملة.'};
 const ac=document.createElement('canvas'), actx=ac.getContext('2d',{willReadFrequently:true});
 function autoTry(){
   if(S.autoOff || S.autoDone || !window.MirasAutoCal) return;
@@ -662,8 +681,10 @@ function autoTry(){
   const box = bs.length ? [Math.min(...bs.map(d=>d.x1)),Math.min(...bs.map(d=>d.y1)),Math.max(...bs.map(d=>d.x2)),Math.max(...bs.map(d=>d.y2))] : [0,0,S.srcW,S.srcH];
   const ard=fresh.filter(d=>d.cls==='arduino').sort((a,b)=>b.s-a.s)[0], near=ard?[(ard.x1+ard.x2)/2,(ard.y1+ard.y2)/2]:null;
   let im; try{ ac.width=S.srcW; ac.height=S.srcH; actx.drawImage(S.src,0,0,ac.width,ac.height); im=actx.getImageData(0,0,ac.width,ac.height); }catch(e){ return; }
-  let r=MirasAutoCal.autoCalibrate(im.data,ac.width,ac.height,box,{near});
-  if(!r.ok && bs.length) r=MirasAutoCal.autoCalibrate(im.data,ac.width,ac.height,[0,0,S.srcW,S.srcH],{near});
+  // re-calibrating in the middle of a session: stay on the power rails the session already uses
+  const o = S.resume && S.resume.near ? {near:S.resume.near, sticky:true, plusOuter:Math.abs(S.resume.rails.plus)>Math.abs(S.resume.rails.minus)} : {near};
+  let r=MirasAutoCal.autoCalibrate(im.data,ac.width,ac.height,box,o);
+  if(!r.ok && bs.length) r=MirasAutoCal.autoCalibrate(im.data,ac.width,ac.height,[0,0,S.srcW,S.srcH],o);
   if(!r.ok){ S.autoPrev=null; const w=String(r.why||''); S.autoWhy=AUTO_WHY[w.startsWith('cols_partial')?'cols_partial':w]||''; S.autoFails=(S.autoFails||0)+1; renderSetup(); return; }
   const p=S.autoPrev; S.autoPrev=r;
   // two frames in a row must agree (same size, same corners, same polarity) before the result is used
@@ -695,7 +716,7 @@ function renderSetup(){
   $('setupText').textContent = auto ? AUTO_TXT+(S.autoWhy?' '+S.autoWhy:'')+(S.autoFails>=6?' إن لم ينجح، المس الفتحات الأربع في زوايا اللوحة بأي ترتيب.':'')
     : k<4 ? `المس الفتحات الأربع في زوايا اللوحة، بأي ترتيب (${k+1} من 4).`
     : k<6 ? SETUP_TXT[k]
-    : (S.autoDone ? 'تعرّفت على اللوحة تلقائياً. ' : '')+'تأكد أن النقاط فوق الفتحات، وأن النقاط الحمراء على خط الموجب (+) والزرقاء على السالب (−). اسحب أي زاوية لتعديلها، ثم اضغط «ابدأ».';
+    : (S.autoDone ? 'تعرّفت على اللوحة تلقائياً. ' : '')+'تأكد أن اللوحة فارغة، وأن النقاط فوق الفتحات، وأن النقاط الحمراء على خط الموجب (+) والزرقاء على السالب (−). هذان الخطان فقط هما المستخدمان في الجلسة، لا خطا الجهة الأخرى. اسحب أي زاوية لتعديلها، ثم اضغط «ابدأ».';
   $('setupDone').disabled = k<6;
   // mini diagram: board with the hole to tap highlighted
   const W=300,H=120,cx=i=>20+i*(260/(S.cols-1)), ry=r=>36+B.rowY(r)*6.4;
@@ -748,7 +769,7 @@ $('setupDone').onclick=()=>{
   else { if(R0) banner('تغيّر حجم اللوحة أو مكان خطي الطاقة، فبدأنا من أول خطوة.','warn'); S.stepIdx=0; enterStep(0); }
 };
 $('recalBtn').onclick=()=>{ log('recalibrate',{});
-  S.resume = S.phase==='steps' && S.stepIdx>0 && S.rails && S.ref ? {idx:S.stepIdx, cols:S.cols, rails:{...S.rails}, rect:S.rect, ref:S.ref, holeRef:S.holeRef, holeList:S.holeList} : null;
+  S.resume = S.phase==='steps' && S.stepIdx>0 && S.rails && S.ref ? {idx:S.stepIdx, cols:S.cols, rails:{...S.rails}, rect:S.rect, ref:S.ref, holeRef:S.holeRef, holeList:S.holeList, near:S.H?toImg((S.cols-1)/2,(S.rails.plus+S.rails.minus)/2):null} : null;
   enterSetup(); };
 
 /* ---------------- steps ---------------- */
@@ -853,6 +874,8 @@ function evalStep(ev){
     S.earlyHole = w && ev.earlyPart && ev.earlyPart.code===w ? ev.earlyPart.h : null;
     if(w && S.earlyN>=(hk?5:3) && S.early!==w){ S.early=w; log('early',{code:w}); const m=msg(w); setState('warn',m[0],m[1]); say(m[2],false,w); }
     else if(!S.early){ const v=msg(ev.view); const keep=S.committed&&S.committed.state==='bad'; setState('unknown',v[0],v[1],keep); }
+    // the warning used to stay on the picture until the view was calm again; with a hand-held iPad that can be never
+    if(w) S.earlySeen=now; else if(S.early && now-(S.earlySeen||0)>EARLY_CLEAR_MS){ S.early=null; S.earlyN=0; S.earlyHole=null; const v=msg(ev.view); setState('unknown',v[0],v[1]); }
     S.cand=null; return;
   }
   S.early=null; S.earlyN=0; S.earlyHole=null;
@@ -1119,6 +1142,16 @@ function legDot(h, color, cross){ const y=h.rail?(h.rail==='+'?S.rails.plus:S.ra
 function strip(net, color, text){ const hs=B.netHoles(net,S.cols); if(!hs.length||net[0]==='R') return; const x=hs[0].col-1, y0=B.rowY(hs[0].row), y1=B.rowY(hs[hs.length-1].row);
   poly([toImg(x-0.45,y0-0.45),toImg(x+0.45,y0-0.45),toImg(x+0.45,y1+0.45),toImg(x-0.45,y1+0.45)]); ctx.fillStyle='rgba(61,220,132,.22)'; ctx.fill(); ctx.strokeStyle=color; ctx.lineWidth=lw()*1.3; ctx.stroke();
   if(text) label(text, x, y1+(y1<5?1.6:-1.6)+ (y0<5?0:0), color); }
+/* Both long sides of a breadboard have power rails, and the two sides are NOT connected to each other. The session uses
+   one side only (chosen at calibration). On a real board (Dec 6) the resistor was put in the other side's rail and
+   nothing on the picture said why it was not seen. The unused side is now greyed out and labelled. */
+function farRails(){
+  const a=11-S.rails.plus, b=11-S.rails.minus, y0=Math.min(a,b)-0.6, y1=Math.max(a,b)+0.6, L=lw();
+  const q=[toImg(-0.5,y0),toImg(S.cols-0.5,y0),toImg(S.cols-0.5,y1),toImg(-0.5,y1)];
+  if(q.every(p=>p[0]<0||p[1]<0||p[0]>cvs.width||p[1]>cvs.height)) return;
+  poly(q); ctx.fillStyle='rgba(20,26,23,.55)'; ctx.fill(); ctx.setLineDash([L*3,L*3]); ctx.strokeStyle=COL.unknown; ctx.stroke(); ctx.setLineDash([]);
+  label('هذه الجهة غير مستخدمة · استخدم الخطين الملوّنين', (S.cols-1)/2, (y0+y1)/2+0.25, COL.unknown);
+}
 function forbid(rail){ const y=rail==='+'?S.rails.plus:S.rails.minus; ctx.setLineDash([lw()*3,lw()*3]); railSeg(y,-0.5,S.cols-0.5,COL.bad,'rgba(255,77,77,.10)'); ctx.setLineDash([]); railTag(rail,'✕ لا',COL.bad,true); }
 /* a short tag beside the rail, past column 1 (off the holes), so nothing covers the board */
 function railTag(rail, text, color, far){ const y=rail==='+'?S.rails.plus:S.rails.minus, L=lw(), off=(x,yy)=>{ const q=toImg(x,yy); return q[0]<L*40||q[0]>cvs.width-L*40||q[1]<0||q[1]>cvs.height; };
@@ -1142,6 +1175,7 @@ function drawOverlay(ev, ts){
   const rp=S.parts&&S.parts.resistor, rj=S.place&&S.place.resistor, resNet = rj && rj.state==='ok' ? rj.net : null;
   // the resistor's 5 connected holes stay lit in green after it is confirmed: this is what "connected" means
   if(resNet && id!=='resistor') strip(resNet, COL.ok, '');
+  if(S.mode==='train' && ['resistor','led','red','black'].includes(id)) farRails();
   if(S.mode==='train' && id){
     if(id==='resistor'){ railSeg(S.rails.plus,-0.5,S.cols-0.5,tc,'rgba(255,210,63,.18)'); railTag('+','رجل هنا',tc); holeRing(C,0,tc,ts); forbid('-'); }
     if(id==='led'){ railSeg(S.rails.minus,-0.5,S.cols-0.5,tc,'rgba(255,210,63,.18)'); railTag('-','القصيرة هنا',tc); forbid('+');
