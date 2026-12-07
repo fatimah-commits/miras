@@ -45,21 +45,21 @@ const MSG = {
   resistor_ok:['صحيح: المقاومة في مكان سليم','رجل في خط الموجب (+)، والثانية في العمود {col}. الفتحات الخمس المضيئة في هذا العمود صارت متصلة بالمقاومة.','ممتاز، تم التأكد من هذه الخطوة.'],
   resistor_ok_hole:['تم التأكد: المقاومة في مكانها','النموذج رأى المقاومة، وتغيّرت الفتحة المطلوبة. قيمتها تؤكَّد يدوياً قبل التشغيل.','ممتاز، تم التأكد من هذه الخطوة.'],
   resistor_far:['اشتباه: لا أرى أرجل المقاومة في المكان الصحيح','النموذج يرى المقاومة، لكن الفتحات لا تؤكد أن رجلاً في خط الموجب والأخرى داخل اللوحة.','انتبه، هذا الصف غير صحيح. ضع المقاومة في المكان المضيء.'],
-  resistor_unseen:['لا أرى المقاومة بعد','ضع رجلاً في أي فتحة من خط الموجب (+)، والرجل الثانية في أي فتحة داخل اللوحة. ثم أبعد يدك.','لا أرى المقاومة بعد. ضع رجلاً في خط الموجب، والرجل الثانية داخل اللوحة، ثم أبعد يدك.'],
+  resistor_unseen:['لا أرى المقاومة بعد','ضع رجلاً في أي فتحة من خط الموجب (+)، والرجل الثانية في أي فتحة داخل اللوحة. ثم أبعد يدك.',''],
   resistor_in_minus:['خطأ: رجل المقاومة في خط السالب','رجل المقاومة يجب أن تكون في خط الموجب (+). في خط السالب لن تضيء اللمبة.','انتبه، المقاومة في الخط المعاكس. انقل رجلها إلى خط الموجب.'],
   led_short_in_plus:['خطأ: رجل اللمبة القصيرة في خط الموجب','الرجل القصيرة مكانها خط السالب (−). في خط الموجب لن تضيء اللمبة.','انتبه، رجل اللمبة القصيرة في الخط المعاكس. انقلها إلى خط السالب.'],
   led_ok:['صحيح: اللمبة على التوالي مع المقاومة','رجل في عمود المقاومة، والأخرى في خط السالب (−). تأكد بعينك أن الرجل الطويلة هي التي مع المقاومة.','ممتاز، تم التأكد من هذه الخطوة.'],
   led_far:['اشتباه: لا أرى أرجل اللمبة في المكان الصحيح','النموذج يرى اللمبة، لكن الفتحات لا تؤكد أن رجلاً في عمود المقاومة والأخرى في خط السالب.','انتبه، هذا المكان غير صحيح. ضع اللمبة في المكان المضيء.'],
-  led_unseen:['لا أرى اللمبة بعد','الرجل الطويلة في أي فتحة من الفتحات الخضراء (عمود المقاومة)، والقصيرة في أي فتحة من خط السالب (−).','لا أرى اللمبة بعد. ضع الرجل الطويلة مع عمود المقاومة، والقصيرة في خط السالب.'],
+  led_unseen:['لا أرى اللمبة بعد','الرجل الطويلة في أي فتحة من الفتحات الخضراء (عمود المقاومة)، والقصيرة في أي فتحة من خط السالب (−).',''],
   red_ok:['تم التأكد: الأحمر في خط الموجب','طرف السلك الأحمر داخل خط الموجب (+).','ممتاز، تم التأكد من هذه الخطوة.'],
   red_in_minus:['خطأ: الأحمر في خط السالب','السلك الأحمر (5V) في خط السالب. القطبية ستنعكس واللمبة لن تضيء. انقله إلى خط الموجب.','انتبه، السلك الأحمر في خط السالب. انقله إلى خط الموجب.'],
-  red_unclear:['اشتباه: لا أعرف أين ينتهي الأحمر','السلك يمر فوق الخطين. أبعده عن وسط اللوحة ليظهر طرفه.','لا أعرف أين ينتهي السلك. أبعده عن وسط اللوحة حتى يظهر طرفه.'],
-  red_unseen:['لا أرى السلك الأحمر في خطي الطاقة','وصّل الأحمر من منفذ 5V إلى خط الموجب المضيء.','لا أرى السلك الأحمر. صِله من منفذ خمسة فولت إلى خط الموجب.'],
+  red_unclear:['اشتباه: لا أعرف أين ينتهي الأحمر','السلك يمر فوق الخطين. أبعده عن وسط اللوحة ليظهر طرفه.',''],
+  red_unseen:['لا أرى السلك الأحمر في خطي الطاقة','وصّل الأحمر من منفذ 5V إلى خط الموجب المضيء.',''],
   black_ok:['تم التأكد: الأسود في خط السالب','الأحمر في الموجب والأسود في السالب.','ممتاز، تم التأكد من هذه الخطوة.'],
   black_ok_red_missing:['اشتباه: الأسود في مكانه لكن لا أرى الأحمر','تأكد أن السلك الأحمر ما زال في خط الموجب.',''],
   black_in_plus:['خطأ: الأسود في خط الموجب','السلك الأسود (GND) مكانه خط السالب (−).','توقف، السلك الأسود في خط الموجب. مكانه خط السالب.'],
-  black_unclear:['اشتباه: لا أعرف أين ينتهي الأسود','أبعد السلك عن وسط اللوحة ليظهر طرفه.','لا أعرف أين ينتهي السلك. أبعده عن وسط اللوحة حتى يظهر طرفه.'],
-  black_unseen:['لا أرى السلك الأسود في خطي الطاقة','وصّل الأسود من منفذ GND إلى خط السالب المضيء.','لا أرى السلك الأسود. صِله من منفذ الأرضي إلى خط السالب.'],
+  black_unclear:['اشتباه: لا أعرف أين ينتهي الأسود','أبعد السلك عن وسط اللوحة ليظهر طرفه.',''],
+  black_unseen:['لا أرى السلك الأسود في خطي الطاقة','وصّل الأسود من منفذ GND إلى خط السالب المضيء.',''],
   short:['خطر: قصر كهربائي','السلكان الأحمر والأسود في الخط نفسه. لو وُصّل الكيبل يتصل 5V بالأرضي مباشرة، فيسخن السلك وقد يتضرر الأردوينو أو منفذ الجهاز.','توقف، يوجد احتمال قصر كهربائي. لا توصل الكيبل.'],
   early_red_minus:['تحذير مبكر (تجريبي): الأحمر يتجه إلى السالب','رأيت لون السلك الأحمر في خط السالب قبل أن تثبت الصورة.','انتبه، هذا الخط غير صحيح. الأحمر مكانه خط الموجب.'],
   early_black_plus:['تحذير مبكر (تجريبي): الأسود يتجه إلى الموجب','رأيت لون السلك الأسود في خط الموجب قبل أن تثبت الصورة.','انتبه، هذا الخط غير صحيح. الأسود مكانه خط السالب.'],
@@ -69,12 +69,12 @@ const MSG = {
   led_low_conf:['لم أتمكن من التعرف على اللمبة','أرى شيئاً في مكان اللمبة لكني لست متأكداً ما هو. لا أخمّن، ولا أعدّها مؤكدة. قرّب الكاميرا أو زد الإضاءة، أو يؤكدها المدرب.','لم أتمكن من التعرف على هذه القطعة.'],
   trainer_ok:['أكّده المدرب','',''], trainer_needed:['يحتاج تأكيد المدرب','الكاميرا لا ترى هذا. يتحقق منه المدرب بعينه ثم يؤكّد بحسابه.',''],
   nocv:['التتبع غير متاح','',''],
-  view_noisy:['الصورة غير واضحة بما يكفي للحكم','الفتحات تتغير في الصورة من لحظة لأخرى (إضاءة تومض، أو تصوير شاشة بدل لوحة حقيقية). لا أحكم بصح أو خطأ حتى تثبت.','الصورة غير واضحة، فلا أحكم الآن. انتظر لحظة حتى تثبت.'],
+  view_noisy:['الصورة غير واضحة بما يكفي للحكم','الفتحات تتغير في الصورة من لحظة لأخرى (إضاءة تومض، أو تصوير شاشة بدل لوحة حقيقية). لا أحكم بصح أو خطأ حتى تثبت.',''],
   resistor_shorted:['خطأ: رجلا المقاومة في فتحات متصلة ببعض','الرجلان في الشريط نفسه، فالتيار يتجاوز المقاومة ولا يمر خلالها. انقل رجلاً إلى خط الموجب (+).',''],
   resistor_across_rails:['خطأ: المقاومة بين خط الموجب وخط السالب','التيار يمر في المقاومة وحدها ولا يصل إلى اللمبة. اترك رجلاً في خط الموجب، وانقل الثانية إلى أي فتحة داخل اللوحة.',''],
   resistor_no_rail:['خطأ: المقاومة غير موصولة بخط الموجب','ولا رجل في خط الموجب (+)، فلن يصل التيار. ضع رجلاً في خط الموجب، والثانية في أي فتحة داخل اللوحة.',''],
   resistor_legs_unseen:['أرى المقاومة، لكن لا أرى أين دخلت أرجلها','اضغط الأرجل في الفتحات حتى تثبت، وأبعد يدك عن اللوحة.',''],
-  resistor_moved:['المقاومة تحركت من مكانها','أعدها كما كانت، أو اضغط «رجوع خطوة» وركّبها من جديد.','المقاومة تحركت من مكانها. أعدها كما كانت ثم تابع.'],
+  resistor_moved:['المقاومة تحركت من مكانها','أعدها كما كانت، أو اضغط «رجوع خطوة» وركّبها من جديد.',''],
   led_shorted:['خطأ: رجلا اللمبة في فتحات متصلة ببعض','الرجلان في الشريط نفسه، فاللمبة لن تضيء. ضع كل رجل في مكان مختلف.',''],
   no_resistor:['خطر: اللمبة بين الموجب والسالب مباشرة','بدون مقاومة يمر تيار كبير فتتلف اللمبة. ضع الرجل الطويلة في عمود المقاومة.',''],
   led_open:['خطأ: الرجل الثانية للمبة ليست في خط السالب','الدائرة مفتوحة، فاللمبة لن تضيء. ضع الرجل القصيرة في أي فتحة من خط السالب (−).',''],
@@ -82,7 +82,7 @@ const MSG = {
   led_other_half:['خطأ: اللمبة في الجهة الأخرى من المجرى الأوسط','رقم العمود نفسه، لكن جهتا المجرى غير متصلتين. ضع الرجل الطويلة في الجهة نفسها مع المقاومة (الفتحات الخضراء).',''],
   led_res_unknown:['اشتباه: لم أتأكد من مكان المقاومة','لا أستطيع الحكم على اللمبة قبل التأكد من المقاومة. يراجعها المدرب قبل التشغيل.',''],
   led_legs_unseen:['أرى اللمبة، لكن لا أرى أين دخلت أرجلها','اضغط الأرجل في الفتحات حتى تثبت، وأبعد يدك عن اللوحة.',''],
-  led_moved:['اللمبة تحركت من مكانها','أعدها كما كانت، أو اضغط «رجوع خطوة» وركّبها من جديد.','اللمبة تحركت من مكانها. أعدها كما كانت ثم تابع.'],
+  led_moved:['اللمبة تحركت من مكانها','أعدها كما كانت، أو اضغط «رجوع خطوة» وركّبها من جديد.',''],
   early_resistor_minus:['تنبيه قبل الخطأ: هذا خط السالب','رجل المقاومة مكانها خط الموجب (+)، لا السالب.',''],
   early_led_plus:['تنبيه قبل الخطأ: هذا خط الموجب','الرجل القصيرة للمبة مكانها خط السالب (−)، لا الموجب.',''],
   not_trainer:['هذا الحساب ليس حساب مدرب','',''], bad_login:['البريد أو كلمة المرور غير صحيحة','',''],
@@ -138,10 +138,7 @@ const REC_FOR = { // message code or step id -> clip
   calib_ok:'calib_ok', cam_aim:'cam_aim', led_reversed:'led_reversed', mode_test:'mode_test', power_short:'short',
   resistor_far:'test_wrong', led_far:'test_wrong', resistor_shorted:'resistor_shorted', led_shorted:'led_shorted', no_resistor:'no_resistor', led_open:'open', led_not_series:'open', led_other_half:'open', resistor_across_rails:'test_wrong', resistor_no_rail:'test_wrong', resistor_legs_unseen:'cannot_verify', led_legs_unseen:'cannot_verify', early_resistor_minus:'wrong_rail', early_led_plus:'wrong_rail', resistor_in_minus:'wrong_rail', led_short_in_plus:'wrong_rail', black_in_plus:'wrong_rail', early_black_plus:'wrong_rail',
   resistor_low_conf:'cannot_verify', led_low_conf:'cannot_verify', gate_block:'usb_locked',
-  'step:red':'@voice/wire_red.mp3', 'step:black':'@voice/wire_black.mp3',
-  // 7 Dec: clips for the «I cannot see…» lines, cut from one recording the owner sent
-  resistor_unseen:'@voice/unseen_resistor.mp3', led_unseen:'@voice/unseen_led.mp3', red_unseen:'@voice/unseen_red.mp3', black_unseen:'@voice/unseen_black.mp3',
-  red_unclear:'@voice/wire_unclear.mp3', black_unclear:'@voice/wire_unclear.mp3', resistor_moved:'@voice/moved_resistor.mp3', led_moved:'@voice/moved_led.mp3', view_noisy:'@voice/view_noisy.mp3' };   // '@' = a clip cut from the same recordings, stored in coach/voice
+  'step:red':'@voice/wire_red.mp3', 'step:black':'@voice/wire_black.mp3' };   // '@' = a clip cut from the same recordings, stored in coach/voice
 const voiceEl = new Audio();
 /* Sound rules (Nov 19): a clip plays ONLY while the camera session is open on screen and running.
    Never on the start page, the result page or the report, never while the page is hidden or being left,
@@ -855,7 +852,7 @@ $('recalBtn').onclick=()=>{ log('recalibrate',{});
 
 /* ---------------- steps ---------------- */
 function enterStep(i){
-  S.phase='steps'; S.stepIdx=i; S.step=STEPS[i]; S.committed=null; S.stepAt=performance.now(); S.cand=null; S.early=null; S.earlyN=0; S.unknownSince=performance.now();
+  S.phase='steps'; S.stepIdx=i; S.step=STEPS[i]; S.committed=null; S.cand=null; S.early=null; S.earlyN=0; S.unknownSince=performance.now();
   // holes already taken when this step begins: they belong to earlier parts, not to the one placed now
   const sid=S.step.id; S.parts=S.parts||{};
   if(sid==='prep' || sid==='resistor'){ S.parts={}; S.place={}; S.stepBase=new Set(); }
@@ -943,14 +940,12 @@ $('manualBtn').onclick=()=>{ log('skipped',{what:S.step.id, why:'camera_unsure'}
 function advance(){ if(S.stepIdx<STEPS.length-1) enterStep(S.stepIdx+1); }
 $('finishBuild').onclick=()=>{ S.attempts++; log('attempt',{n:S.attempts}); enterStep(STEPS.findIndex(s=>s.id==='gate')); };
 
-const UNSEEN_SAY_MS = 12000;
 /* step evaluation, called every analysed frame */
 function evalStep(ev){
   const id=S.step.id, now=performance.now();
   if(!['resistor','led','red','black'].includes(id) || S.mode==='test') return;
   // early warning (experimental): only while view is not yet stable
   if(ev.view!=='ok'){
-    if(ev.view==='hand' && S.committed) S.committed.said=false;
     const w = B.earlyWarning(id, ev.rawEnds) || (ev.earlyPart ? ev.earlyPart.code : null);
     const hk = ev.earlyPart ? B.holeKey(ev.earlyPart.h) : null;
     S.earlyN = w && (!hk || hk===S.earlyKey) ? S.earlyN+1 : (w ? 1 : 0); S.earlyKey=hk;   // the same hole, frame after frame
@@ -965,10 +960,7 @@ function evalStep(ev){
   const j = B.judgeStep(id, ev), key=j.state+':'+j.code;
   if(!S.cand || S.cand.key!==key){ S.cand={key,j}; S.candSince=now; return; }
   if(now-S.candSince<COMMIT_MS) return;
-  if(S.committed && S.committed.key===key) {
-    // «I cannot see it yet»: said once, and only after the step's own explanation had time to finish (and again after a hand came and went)
-    if(j.state==='unknown' && !S.committed.said && REC_FOR[j.code] && now-(S.stepAt||0)>UNSEEN_SAY_MS){ S.committed.said=true; say(msg(j.code)[2],false,j.code); }
-    maybeManual(j,now); return; }
+  if(S.committed && S.committed.key===key) { maybeManual(j,now); return; }
   S.committed={key, code:j.code, state:j.state};
   const m=msg(j.code); setState(j.state==='unknown'?'unknown':j.state, m[0], m[1]);
   if(j.state==='bad'){ log('error',{code:j.code, step:id}); say(m[2],false,j.code); }
