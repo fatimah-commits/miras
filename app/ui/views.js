@@ -47,7 +47,7 @@ export const views = {
       <p class="msg" role="alert"></p>
       <button class="btn" type="submit">إنشاء الحساب</button>
       <p class="dim">حسابات المدربين يفعّلها مدير المنصة.</p>
-      <a class="link" href="#/login">لدي حساب، سجّل دخولي</a></form>`,
+      <div class="row"><a class="link" href="#/login">لدي حساب، سجّل دخولي</a><span class="dim">·</span><a class="link" href="#/welcome">رجوع إلى البداية</a></div></form>`,
       async v => {
         if((v.password||'').length >= 8 && v.password !== v.password2) return { error:'كلمتا المرور غير متطابقتين.' };
         const r = await app.auth.signUp({ full_name:v.full_name, trainee_no:v.trainee_no, email:v.email, password:v.password, redirectTo: redirect() });
