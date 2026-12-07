@@ -295,6 +295,15 @@ function railEnds(R){
    table at the board edge) stops counting after ~1.2 s, unless it covers a large part of the board.
    A frame where the overlay itself was corrected (drift correction / board found again) is not camera motion. */
 const SKIN_STILL_FRAMES = 30, SKIN_BIG = 0.06;
+/* A pixel really changed only if it differs from the previous picture at its own place AND at the places right
+   next to it. A live camera shakes by a fraction of a pixel even on a stand, and on a field of dark holes that alone
+   flips enough hole-edge pixels to read as "the picture is moving" forever. One sample is 1/6 of a hole pitch or less. */
+function movedAt(R,pg,o){
+  const W=R.RW, x=o%W, v=R.gray[o]; let lo=255, hi=0;
+  for(let dy=-1;dy<=1;dy++){ const q=o+dy*W; if(q<0||q>=R.n) continue;
+    for(let dx=-1;dx<=1;dx++){ if(x+dx<0||x+dx>=W) continue; const u=pg[q+dx]; if(u<lo) lo=u; if(u>hi) hi=u; } }
+  return v<lo-30 || v>hi+30;      // a hole edge that slid by part of a pixel lies between its old neighbours
+}
 function viewOf(R){
   if(!S.track.ok) return 'lost';
   if(!S.skinAge || S.skinAge.length!==R.n) S.skinAge=new Uint8Array(R.n);
@@ -302,7 +311,7 @@ function viewOf(R){
   let skin=0, skinAll=0, mov=0, tot=0; const pg=jump?null:S.prevGray, A=S.skinAge;
   for(let o=0;o<R.n;o++){ if(R.map[o]<0) continue; tot++;
     if((R.cls[o]&4) && R.cls[o]!==128 && !S.ref.skin[o]){ skinAll++; if(A[o]<255) A[o]++; if(A[o]<SKIN_STILL_FRAMES) skin++; } else A[o]=0;
-    if(pg && Math.abs(R.gray[o]-pg[o])>30) mov++; }
+    if(pg && Math.abs(R.gray[o]-pg[o])>30 && movedAt(R,pg,o)) mov++; }
   const now=performance.now();
   S.skin = tot? skin/tot : 0; S.motion = tot? mov/tot : 0;
   if(S.skin>0.015 || (tot && skinAll/tot>SKIN_BIG)){ S.lastMove=now; return 'hand'; }
@@ -557,6 +566,75 @@ function autoRecover(){
   const Hn=B.boardFromTaps(S.cols,c.taps); if(!Hn) return false;
   S.H=Hn; S.recPrev=null; return true;
 }
+/* ---- steady camera lock ----
+   The camera normally stands still above the board. Frame-to-frame tracking on a field of identical holes drifts
+   and loses the board even when nothing moves, and then the view is never calm enough to judge anything.
+   So the picture taken at calibration is kept as an anchor: while the current picture still lines up with it
+   (compared block by block, so a hand or a new part only hides some blocks), the calibration mapping is used as is.
+   When the picture no longer lines up (the device was moved), the tracker below takes over as before. */
+const ANCHOR_W = 320, ANCHOR_B = 16, ANCHOR_NCC = 0.75;
+function smallGray(img){
+  const f=Math.max(1,Math.round(img.width/ANCHOR_W)), w=Math.floor(img.width/f), h=Math.floor(img.height/f), g=new Float32Array(w*h), d=img.data, W=img.width;
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){ let a=0; for(let j=0;j<f;j++) for(let i=0;i<f;i++){ const o=((y*f+j)*W+x*f+i)*4; a+=d[o]*77+d[o+1]*150+d[o+2]*29; } g[y*w+x]=a/(256*f*f); }
+  return {g,w,h,f};
+}
+function inQuad(q,x,y){ let s=0; for(let i=0;i<4;i++){ const a=q[i], b=q[(i+1)%4], c=(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]); if(c===0) continue; if(!s) s=Math.sign(c); else if(Math.sign(c)!==s) return false; } return true; }
+function anchorMake(img, k){
+  const sg=smallGray(img), Bk=ANCHOR_B, q=quad(0).map(p=>[p[0]*k/sg.f,p[1]*k/sg.f]), blocks=[];
+  for(let by=0;by+Bk<=sg.h;by+=Bk) for(let bx=0;bx+Bk<=sg.w;bx+=Bk){
+    let m=0, v=0; for(let j=0;j<Bk;j++) for(let i=0;i<Bk;i++) m+=sg.g[(by+j)*sg.w+bx+i]; m/=Bk*Bk;
+    for(let j=0;j<Bk;j++) for(let i=0;i<Bk;i++){ const e=sg.g[(by+j)*sg.w+bx+i]-m; v+=e*e; }
+    if(Math.sqrt(v/(Bk*Bk))<8) continue;                       // flat block (plain table): says nothing about motion
+    const inner=inQuad(q,bx,by)&&inQuad(q,bx+Bk,by)&&inQuad(q,bx+Bk,by+Bk)&&inQuad(q,bx,by+Bk);
+    blocks.push({bx,by,m,v,inner});
+  }
+  return {g:sg.g,w:sg.w,h:sg.h,blocks,H:S.H.slice(),nIn:blocks.filter(b=>b.inner).length,nEd:blocks.filter(b=>!b.inner).length,inF:0,edF:0};
+}
+function anchorSet(img, k){ S.anchor=anchorMake(img,k); S.pin={on:false,inF:0,edF:0}; S.rest=null; }
+/* true when the camera has not moved since the anchor picture: enough blocks inside the board AND enough blocks on
+   its outline / around it still match. Both are needed: holes repeat, so the inside alone could match one hole off. */
+function anchorMatch(A, sg){
+  if(!A || A.nIn<12) return false; if(sg.w!==A.w || sg.h!==A.h) return false;
+  const Bk=ANCHOR_B, N=Bk*Bk; let okIn=0, okEd=0;
+  for(const b of A.blocks){
+    let m=0; for(let j=0;j<Bk;j++) for(let i=0;i<Bk;i++) m+=sg.g[(b.by+j)*A.w+b.bx+i]; m/=N;
+    let c=0, v=0; for(let j=0;j<Bk;j++) for(let i=0;i<Bk;i++){ const o=(b.by+j)*A.w+b.bx+i, e=sg.g[o]-m; c+=e*(A.g[o]-b.m); v+=e*e; }
+    if(v>0 && c/Math.sqrt(v*b.v)>=ANCHOR_NCC){ if(b.inner) okIn++; else okEd++; }
+  }
+  const inF=okIn/A.nIn, edF=A.nEd?okEd/A.nEd:0; A.inF=inF; A.edF=edF;
+  return A.nEd>=8 ? (inF>=0.4 && edF>=0.5) : inF>=0.6;
+}
+/* Called once per frame before tracking. Returns true when the calibration mapping is in force for this frame.
+   If the picture does not line up with the anchor (the device or the board was moved) but has itself stopped
+   moving, the hole grid is looked for again and, when found where the session expects it, becomes the new anchor.
+   That replaces a drifting tracker by an exact fit on the holes as soon as things are at rest. */
+const REST_MS = 800;
+function steadyPin(img, k){
+  if(!S.anchor) return false;
+  const sg=smallGray(img), was=S.pin.on, on=anchorMatch(S.anchor,sg); S.pin.on=on; S.pin.inF=S.anchor.inF; S.pin.edF=S.anchor.edF;
+  if(on){
+    S.rest=null;
+    const same=S.H.every((v,i)=>Math.abs(v-S.anchor.H[i])<1e-9);
+    if(!same){ S.H=S.anchor.H.slice(); S.hJump=true; }
+    if(!S.track.ok || !same || !was){ trackInit(img,k); S.needRecal=false; S.lostFrom=0; S.lostSince=0; if(!same) log('board_found',{how:'steady'}); }
+    S.track.ok=true; S.boardMiss=0; S.forceReloc=false;
+    return true;
+  }
+  const now=performance.now();
+  if(!S.rest || !anchorMatch(S.rest.A,sg) || S.rest.A.inF<0.7){ S.rest={A:anchorMake(img,k), since:now, wait:0, at:0}; return false; }
+  if(S.view==='hand' || now-S.rest.since<REST_MS || now-S.rest.at<S.rest.wait) return false;
+  S.rest.at=now;
+  const before=B.calibHoles(S.cols).map(q=>B.apply(S.H,q[0],q[1])), Hold=S.H, trusted=S.track.ok && !S.needRecal, prev=S.recPrev;
+  if(autoRecover()){
+    // while the tracker still follows the board, the grid must agree with it; a fit one hole off is not taken
+    const after=B.calibHoles(S.cols).map(q=>B.apply(S.H,q[0],q[1])), pitch=Math.hypot(after[1][0]-after[0][0],after[1][1]-after[0][1])/(S.cols-1);
+    if(trusted && after.some((a,i)=>Math.hypot(a[0]-before[i][0],a[1]-before[i][1])>0.5*pitch)){ S.H=Hold; S.rest.wait=Math.min(5000,(S.rest.wait||600)*2); return false; }
+    S.needRecal=false; S.lostFrom=0; S.lostSince=0; S.hJump=true; trackInit(img,k); anchorSet(img,k); S.pin.on=true; S.pin.inF=S.pin.edF=1;
+    log('board_found',{how:'grid_rest'}); return true;
+  }
+  if(!S.recPrev || prev) S.rest.wait=Math.min(5000,(S.rest.wait||600)*2); else S.rest.wait=650;   // first of two agreeing looks: look again soon
+  return false;
+}
 function trackInit(img, k){
   trackFree(); if(!S.cvReady){ S.track.ok=true; S.track.static=true; return; }
   const g=grayMat(img); S.track.prev=g; S.track.pts=detectFeatures(g,k); S.track.ok=true; S.track.static=false; S.track.n=S.track.pts.rows; S.relocAt=performance.now();
@@ -761,7 +839,7 @@ $('setupDone').onclick=()=>{
     Math.abs(R0.rails.plus-S.rails.plus)<0.35 && Math.abs(R0.rails.minus-S.rails.minus)<0.35;
   if(same){ S.rails={plus:R0.rails.plus, minus:R0.rails.minus}; S.rect=R0.rect; S.ref=R0.ref; S.holeRef=R0.holeRef; S.holeList=R0.holeList; sampleRect(S.rect,img,k); S.prevGray=S.rect.gray.slice(); }
   else { S.rect=makeRect(); sampleRect(S.rect,img,k); S.ref=captureRef(S.rect); S.prevGray=S.rect.gray.slice(); captureHoles(img,k); }
-  S.Hcal=S.H.slice(); S.needRecal=false; S.lostFrom=0; S.recPrev=null; recentFree(); S.recentAt=performance.now(); trackInit(img,k); S.lastMove=0;
+  S.Hcal=S.H.slice(); S.needRecal=false; S.lostFrom=0; S.recPrev=null; recentFree(); S.recentAt=performance.now(); trackInit(img,k); anchorSet(img,k); S.lastMove=0;
   if(S.cvReady){ refFree(); const g=grayMat(img); S.orbRef=orbOf(g,quad(1.0).map(p=>[p[0]*k,p[1]*k])); g.delete(); }
   log('setup',{cols:S.cols, auto:!!S.autoDone, resume:!!same});
   $('setupBox').hidden=true;
@@ -809,7 +887,7 @@ function alertCard(st,title,why){ const a=$('alert'); if(!a) return;
   const c=S.committed&&S.committed.code, ri=(st==='bad'||st==='warn') ? RULE_OF[S.early||c] : undefined;
   a.className='alert '+st; a.innerHTML=`<b class="ic">${ICON[st]}</b><div><b>${esc(title)}</b>${why?`<span>${esc(why)}</span>`:''}${ri!=null?`<span class="rule">القاعدة ${ri+1}: ${esc(RULES[ri])}</span>`:''}</div>`; a.hidden=false;
   markRule(ri); }
-function markRule(ri){ document.querySelectorAll('#rules li').forEach((li,i)=>li.classList.toggle('hit', i===ri)); }
+function markRule(ri){ document.querySelectorAll('#rules li').forEach((li,i)=>li.classList.toggle('hit', i===ri)); if(ri>=0 && $('rulesCard')) $('rulesCard').open=true; }   // the rules stay folded until one of them is broken
 function showLesson(id){
   const L = S.mode==='train' && LESSON[id];
   $('whyBox').hidden=!L; $('quiz').hidden=!(L&&L.quiz);
@@ -1077,8 +1155,9 @@ function frame(ts){
   if(!S.H || !S.ref) return;
   pctx.drawImage(S.src,0,0,pc.width,pc.height);
   const img=pctx.getImageData(0,0,pc.width,pc.height), k=pc.width/S.srcW;
-  if(S.track.ok) trackStep(img,k);
-  if(S.cvReady && S.orbRef && (S.forceReloc || (!S.track.ok ? performance.now()-S.lostSince>500 : performance.now()-S.relocAt>1500))){ S.forceReloc=false;
+  const pinned=steadyPin(img,k);   // camera has not moved since calibration: keep that mapping, no tracking needed
+  if(S.track.ok && !pinned) trackStep(img,k);
+  if(!pinned && S.cvReady && S.orbRef && (S.forceReloc || (!S.track.ok ? performance.now()-S.lostSince>500 : performance.now()-S.relocAt>1500))){ S.forceReloc=false;
     // lost: find the board again against the calibration frame; tracking: periodic drift correction
     const g=grayMat(img), wasOk=S.track.ok;
     let ok = wasOk ? relocalize(g,k,S.orbRef,S.Hcal,0.5) : relocalize(g,k,S.orbRef,S.Hcal);
@@ -1090,13 +1169,13 @@ function frame(ts){
   // lost for a moment (or the overlay no longer matches): look for the hole grid again, no taps needed
   const nowT=performance.now();
   if(!S.track.ok || S.track.static){ if(!S.lostFrom) S.lostFrom=nowT; } else S.lostFrom=0;
-  if(S.lostFrom && nowT-S.lostFrom>700 && (!S.track.ok || S.needRecal) && autoRecover()){
-    S.needRecal=false; S.lostFrom=0; trackInit(img,k); S.lostSince=0; S.hJump=true; log('board_found',{how:'grid'});
+  if(!pinned && S.lostFrom && nowT-S.lostFrom>700 && (!S.track.ok || S.needRecal) && autoRecover()){
+    S.needRecal=false; S.lostFrom=0; trackInit(img,k); anchorSet(img,k);   // the device was moved and the hole grid was found again: this is the new resting picture S.lostSince=0; S.hJump=true; log('board_found',{how:'grid'});
     banner('رجعت الإرشادات فوق اللوحة.','ok');
   }
   if(S.track.ok && !S.track.static && S.view==='ok' && (S.track.inl||0)>=30 && nowT-(S.recentAt||0)>4000) refreshRecent(img,k);
   if(performance.now()-S.detAt>DET_EVERY) detect();
-  boardSanity();
+  if(!pinned) boardSanity();
   const R=sampleRect(S.rect,img,k);
   S.view=viewOf(R); S.prevGray=R.gray.slice();
   const ev=evidence(R,img,k);
@@ -1107,7 +1186,7 @@ function frame(ts){
   }
   drawOverlay(ev, ts); renderPath(ev);
   const t=Math.round((performance.now()-S.t0)/1000); $('timer').textContent=`${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;
-  $('tech').textContent=`التتبع: ${S.cvReady?(S.track.ok?`يعمل (${S.track.inl||0} نقطة)`:'ضائع'):'غير متاح (كاميرا ثابتة فقط)'} · النموذج: ${S.detMs} ملّي ثانية · ${S.fps} إطار/ث · حركة ${(100*(S.motion||0)).toFixed(1)}٪ · جلد ${(100*(S.skin||0)).toFixed(1)}٪ · الصورة: ${({ok:'ثابتة',moving:'تتحرك',hand:'يد',lost:'ضائعة'})[S.view]||S.view}${S.reachDbg?` · فتحات (+ ${S.reachDbg.r.plus}/${S.reachDbg.l.plus}، − ${S.reachDbg.r.minus}/${S.reachDbg.l.minus})`:''}`;
+  $('tech').textContent=`التتبع: ${S.cvReady?(S.track.ok?`يعمل (${S.track.inl||0} نقطة)`:'ضائع'):'غير متاح (كاميرا ثابتة فقط)'} · النموذج: ${S.detMs} ملّي ثانية · ${S.fps} إطار/ث · حركة ${(100*(S.motion||0)).toFixed(1)}٪ · جلد ${(100*(S.skin||0)).toFixed(1)}٪ · تثبيت: ${S.pin&&S.pin.on?'نعم':'لا'} (${S.pin?Math.round(100*S.pin.inF)+'/'+Math.round(100*S.pin.edF):'-'}) · الصورة: ${({ok:'ثابتة',moving:'تتحرك',hand:'يد',lost:'ضائعة'})[S.view]||S.view}${S.reachDbg?` · فتحات (+ ${S.reachDbg.r.plus}/${S.reachDbg.l.plus}، − ${S.reachDbg.r.minus}/${S.reachDbg.l.minus})`:''}`;
 }
 function chip(t,cls){ const c=$('chip'); c.textContent=t; c.className='chip '+(cls||''); c.hidden=!t; }
 

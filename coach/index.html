@@ -158,6 +158,7 @@ th{color:var(--dim);font-weight:500}
      <!-- step -->
      <div id="stepBox" hidden>
       <h3 id="stepTitle"></h3>
+      <div class="state" id="stepState">…</div>
       <p id="stepText"></p>
       <div class="dodont" id="doDont" hidden><div class="do"><b>افعل</b><span id="doTxt"></span></div><div class="dont"><b>لا تفعل</b><span id="dontTxt"></span></div></div>
       <svg class="diag" id="ledDiag" viewBox="0 0 300 110" hidden aria-hidden="true">
@@ -167,7 +168,6 @@ th{color:var(--dim);font-weight:500}
        <text x="122" y="106" font-size="11" text-anchor="end" fill="#111">الطويلة (+) مع المقاومة</text>
        <text x="156" y="94" font-size="11" fill="#111">القصيرة (−) جهة الحافة المسطحة</text>
       </svg>
-      <div class="state" id="stepState">…</div>
       <div class="row">
        <button class="btn ghost small" id="repeatBtn">🔊 أعد الشرح</button>
        <button class="btn ghost small" id="muteBtn">الصوت: يعمل</button>
@@ -183,7 +183,7 @@ th{color:var(--dim);font-weight:500}
 
      <!-- lesson: why + one quick question (training mode) -->
      <div id="lessonBox">
-      <details id="whyBox" class="why" open hidden><summary>لماذا هذه الخطوة؟</summary><p id="whyTxt"></p></details>
+      <details id="whyBox" class="why" hidden><summary>لماذا هذه الخطوة؟</summary><p id="whyTxt"></p></details>
       <div id="quiz" class="quiz" hidden><b id="quizQ"></b><div class="row" id="quizA"></div><p id="quizFb" class="mut" role="status"></p></div>
      </div>
 
@@ -225,10 +225,10 @@ th{color:var(--dim);font-weight:500}
      <svg id="pathSvg" viewBox="0 0 300 118" class="diag" style="background:transparent;max-width:100%" role="img" aria-label="مسار التيار من 5V إلى GND"></svg>
      <p id="pathTxt" class="mut">يكتمل المسار خطوة بخطوة: كل قطعة تتأكد منها الكاميرا تصير خضراء.</p>
     </div>
-    <div class="card">
-     <h3>القوانين الذهبية للوحة التجارب</h3>
+    <details class="card" id="rulesCard">
+     <summary><b>القوانين الذهبية للوحة التجارب</b></summary>
      <ol id="rules" class="rules"><li>ركّب والكهرباء مفصولة، وشغّل بعد الفحص فقط.</li><li>فتحات العمود الواحد (الخمس) متصلة، والمجرى الأوسط يفصل الجهتين.</li><li>الأحمر للموجب (5V) والأسود للسالب (GND)، ولا يلتقيان أبداً.</li><li>لا لمبة بدون مقاومة، والرجل الطويلة جهة الموجب.</li><li>التيار يحتاج مساراً مغلقاً: من 5V إلى GND.</li></ol>
-    </div>
+    </details>
     <details class="card">
      <summary><b>ما الذي يتحقق منه النظام فعلاً؟</b></summary>
      <p class="mut"><b>الكاميرا:</b> مكان اللوحة، طرفا السلكين الأحمر والأسود في خطي الطاقة والقصر بينهما، والفتحات التي دخلت فيها أرجل المقاومة واللمبة (بمقارنتها بصورة اللوحة وهي فارغة)، ثم هل التوصيل صحيح كهربائياً في <b>أي عمود</b>. ونموذج ذكاء اصطناعي مدرَّب يتعرف على القطع.<br><b>تأكيد المدرب بحسابه:</b> قيمة المقاومة، واتجاه أرجل اللمبة، وعدم وجود أسلاك إضافية، وأي قطعة لم تتأكد منها الكاميرا. يتحقق الخادم من أن الحساب حساب مدرب.<br><b>غير متاح:</b> قطع الكهرباء آلياً، ومعرفة أي رجلي اللمبة هي الطويلة. الفحص إرشاد على الشاشة، والكيبل يوصله شخص.</p>
@@ -259,6 +259,6 @@ th{color:var(--dim);font-weight:500}
 <script src="../app/config.js"></script>
 <script src="board.js?v=8"></script>
 <script src="autocal.js?v=2"></script>
-<script src="coach.js?v=15"></script>
+<script src="coach.js?v=16"></script>
 </body>
 </html>
