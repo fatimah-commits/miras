@@ -1,0 +1,357 @@
+{
+ "date": "2026-12-13",
+ "simulator": "ngspice 42",
+ "states": 3916,
+ "failed_to_simulate": 0,
+ "old_engine": {
+  "agree": 2997,
+  "disagree": 919
+ },
+ "new_engine": {
+  "agree": 3913,
+  "disagree": 3
+ },
+ "old_examples": [
+  {
+   "engine": "bridged",
+   "spice": {
+    "cls": "short",
+    "i_led_mA": 23602.41,
+    "i_src_A": 28.4679
+   },
+   "state": {
+    "wires": [
+     {
+      "a": "pin:5V",
+      "b": "h:c:10"
+     },
+     {
+      "a": "pin:GND1",
+      "b": "rail:+:5"
+     },
+     {
+      "a": "pin:3V3",
+      "b": "h:c:10"
+     }
+    ],
+    "resistor": null,
+    "led": {
+     "anode": "h:c:10",
+     "cathode": "rail:+:20"
+    }
+   }
+  },
+  {
+   "engine": "bridged",
+   "spice": {
+    "cls": "short",
+    "i_led_mA": 23602.41,
+    "i_src_A": 28.4679
+   },
+   "state": {
+    "wires": [
+     {
+      "a": "pin:5V",
+      "b": "h:c:10"
+     },
+     {
+      "a": "pin:GND1",
+      "b": "rail:+:5"
+     },
+     {
+      "a": "pin:3V3",
+      "b": "h:c:10"
+     }
+    ],
+    "resistor": null,
+    "led": {
+     "anode": "h:c:10",
+     "cathode": "rail:+:20"
+    }
+   }
+  },
+  {
+   "engine": "bridged",
+   "spice": {
+    "cls": "short",
+    "i_led_mA": 23602.41,
+    "i_src_A": 28.4679
+   },
+   "state": {
+    "wires": [
+     {
+      "a": "pin:5V",
+      "b": "h:c:10"
+     },
+     {
+      "a": "pin:GND1",
+      "b": "rail:+:5"
+     },
+     {
+      "a": "pin:3V3",
+      "b": "h:c:10"
+     }
+    ],
+    "resistor": null,
+    "led": {
+     "anode": "h:c:10",
+     "cathode": "rail:+:20"
+    }
+   }
+  },
+  {
+   "engine": "lit",
+   "spice": {
+    "cls": "no_resistor",
+    "i_led_mA": 9136.47,
+    "i_src_A": 9.1266
+   },
+   "state": {
+    "wires": [
+     {
+      "a": "pin:5V",
+      "b": "rail:+:5"
+     },
+     {
+      "a": "pin:GND1",
+      "b": "rail:-:5"
+     },
+     {
+      "a": "pin:3V3",
+      "b": "h:a:10"
+     }
+    ],
+    "resistor": {
+     "a": "rail:+:5",
+     "b": "h:a:10"
+    },
+    "led": {
+     "anode": "h:a:10",
+     "cathode": "rail:-:5"
+    }
+   }
+  },
+  {
+   "engine": "lit",
+   "spice": {
+    "cls": "no_resistor",
+    "i_led_mA": 9136.47,
+    "i_src_A": 9.1266
+   },
+   "state": {
+    "wires": [
+     {
+      "a": "pin:5V",
+      "b": "rail:+:5"
+     },
+     {
+      "a": "pin:GND1",
+      "b": "rail:-:5"
+     },
+     {
+      "a": "pin:3V3",
+      "b": "h:a:10"
+     }
+    ],
+    "resistor": {
+     "a": "rail:+:5",
+     "b": "h:a:10"
+    },
+    "led": {
+     "anode": "h:c:10",
+     "cathode": "rail:-:5"
+    }
+   }
+  },
+  {
+   "engine": "lit",
+   "spice": {
+    "cls": "no_resistor",
+    "i_led_mA": 9136.47,
+    "i_src_A": 9.1266
+   },
+   "state": {
+    "wires": [
+     {
+      "a": "pin:5V",
+      "b": "rail:+:5"
+     },
+     {
+      "a": "pin:GND1",
+      "b": "rail:-:5"
+     },
+     {
+      "a": "pin:3V3",
+      "b": "h:a:10"
+     }
+    ],
+    "resistor": {
+     "a": "rail:+:5",
+     "b": "h:c:10"
+    },
+    "led": {
+     "anode": "h:a:10",
+     "cathode": "rail:-:5"
+    }
+   }
+  },
+  {
+   "engine": "lit",
+   "spice": {
+    "cls": "no_resistor",
+    "i_led_mA": 9136.47,
+    "i_src_A": 9.1266
+   },
+   "state": {
+    "wires": [
+     {
+      "a": "pin:5V",
+      "b": "rail:+:5"
+     },
+     {
+      "a": "pin:GND1",
+      "b": "rail:-:5"
+     },
+     {
+      "a": "pin:3V3",
+      "b": "h:a:10"
+     }
+    ],
+    "resistor": {
+     "a": "rail:+:5",
+     "b": "h:c:10"
+    },
+    "led": {
+     "anode": "h:c:10",
+     "cathode": "rail:-:5"
+    }
+   }
+  },
+  {
+   "engine": "lit",
+   "spice": {
+    "cls": "no_resistor",
+    "i_led_mA": 9136.47,
+    "i_src_A": 9.1266
+   },
+   "state": {
+    "wires": [
+     {
+      "a": "pin:5V",
+      "b": "rail:+:5"
+     },
+     {
+      "a": "pin:GND1",
+      "b": "rail:-:5"
+     },
+     {
+      "a": "pin:3V3",
+      "b": "h:a:10"
+     }
+    ],
+    "resistor": {
+     "a": "h:a:10",
+     "b": "rail:+:5"
+    },
+    "led": {
+     "anode": "h:a:10",
+     "cathode": "rail:-:5"
+    }
+   }
+  }
+ ],
+ "new_examples": [
+  {
+   "engine": "bridged",
+   "spice": {
+    "cls": "short",
+    "i_led_mA": 23602.41,
+    "i_src_A": 28.4679
+   },
+   "state": {
+    "wires": [
+     {
+      "a": "pin:5V",
+      "b": "h:c:10"
+     },
+     {
+      "a": "pin:GND1",
+      "b": "rail:+:5"
+     },
+     {
+      "a": "pin:3V3",
+      "b": "h:c:10"
+     }
+    ],
+    "resistor": null,
+    "led": {
+     "anode": "h:c:10",
+     "cathode": "rail:+:20"
+    }
+   }
+  },
+  {
+   "engine": "bridged",
+   "spice": {
+    "cls": "short",
+    "i_led_mA": 23602.41,
+    "i_src_A": 28.4679
+   },
+   "state": {
+    "wires": [
+     {
+      "a": "pin:5V",
+      "b": "h:c:10"
+     },
+     {
+      "a": "pin:GND1",
+      "b": "rail:+:5"
+     },
+     {
+      "a": "pin:3V3",
+      "b": "h:c:10"
+     }
+    ],
+    "resistor": null,
+    "led": {
+     "anode": "h:c:10",
+     "cathode": "rail:+:20"
+    }
+   }
+  },
+  {
+   "engine": "bridged",
+   "spice": {
+    "cls": "short",
+    "i_led_mA": 23602.41,
+    "i_src_A": 28.4679
+   },
+   "state": {
+    "wires": [
+     {
+      "a": "pin:5V",
+      "b": "h:c:10"
+     },
+     {
+      "a": "pin:GND1",
+      "b": "rail:+:5"
+     },
+     {
+      "a": "pin:3V3",
+      "b": "h:c:10"
+     }
+    ],
+    "resistor": null,
+    "led": {
+     "anode": "h:c:10",
+     "cathode": "rail:+:20"
+    }
+   }
+  }
+ ],
+ "unsafe_old": 916,
+ "unsafe_new": 0,
+ "differ_states": 916,
+ "differ_old_agree": 0,
+ "differ_new_agree": 916
+}
