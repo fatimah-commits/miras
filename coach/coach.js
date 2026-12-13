@@ -43,6 +43,8 @@ const MSG = {
   hand:['اليد فوق اللوحة، أنتظر','لن أحكم حتى تبتعد اليد وتثبت الصورة.',''],
   moving:['الصورة تتحرك، أنتظر','أنتظر حتى تثبت الصورة ثم أفحص.',''],
   resistor_ok:['صحيح: المقاومة في مكان سليم','رجل في خط الموجب (+)، والثانية في العمود {col}. الفتحات الخمس المضيئة في هذا العمود صارت متصلة بالمقاومة.','ممتاز، تم التأكد من هذه الخطوة.'],
+  resistor_ok_direct:['صحيح: المقاومة في عمودين داخل اللوحة','توصيل مباشر بلا خط الموجب: السلك الأحمر يدخل عمود رجل، واللمبة في عمود الرجل الأخرى.','ممتاز، تم التأكد من هذه الخطوة.'],
+  led_ok_direct:['صحيح: اللمبة بعد المقاومة','الرجل الطويلة مع المقاومة، والقصيرة في عمود آخر يصله السلك الأسود (GND).','ممتاز، تم التأكد من هذه الخطوة.'],
   resistor_ok_hole:['تم التأكد: المقاومة في مكانها','النموذج رأى المقاومة، وتغيّرت الفتحة المطلوبة. قيمتها تؤكَّد يدوياً قبل التشغيل.','ممتاز، تم التأكد من هذه الخطوة.'],
   resistor_far:['اشتباه: لا أرى أرجل المقاومة في المكان الصحيح','النموذج يرى المقاومة، لكن الفتحات لا تؤكد أن رجلاً في خط الموجب والأخرى داخل اللوحة.','انتبه، هذا الصف غير صحيح. ضع المقاومة في المكان المضيء.'],
   resistor_unseen:['لا أرى المقاومة بعد','ضع رجلاً في أي فتحة من خط الموجب (+)، والرجل الثانية في أي فتحة داخل اللوحة. ثم أبعد يدك.','لا أرى المقاومة بعد. ضع رجلاً في خط الموجب، والرجل الثانية داخل اللوحة، ثم أبعد يدك.'],
@@ -53,12 +55,12 @@ const MSG = {
   led_unseen:['لا أرى اللمبة بعد','الرجل الطويلة في أي فتحة من الفتحات الخضراء (عمود المقاومة)، والقصيرة في أي فتحة من خط السالب (−).','لا أرى اللمبة بعد. ضع الرجل الطويلة مع عمود المقاومة، والقصيرة في خط السالب.'],
   red_ok:['تم التأكد: الأحمر في خط الموجب','طرف السلك الأحمر داخل خط الموجب (+).','ممتاز، تم التأكد من هذه الخطوة.'],
   red_in_minus:['خطأ: الأحمر في خط السالب','السلك الأحمر (5V) في خط السالب. القطبية ستنعكس واللمبة لن تضيء. انقله إلى خط الموجب.','انتبه، السلك الأحمر في خط السالب. انقله إلى خط الموجب.'],
-  red_unclear:['اشتباه: لا أعرف أين ينتهي الأحمر','السلك يمر فوق الخطين. أبعده عن وسط اللوحة ليظهر طرفه.','لا أعرف أين ينتهي السلك. أبعده عن وسط اللوحة حتى يظهر طرفه.'],
+  red_unclear:['لا أرى أين ينتهي الأحمر','إن كان التوصيل مباشراً (داخل اللوحة) فهذا طبيعي: اضغط «تابع»، ويتحقق منه المدرب.','لا أعرف أين ينتهي السلك. أبعده عن وسط اللوحة حتى يظهر طرفه.'],
   red_unseen:['لا أرى السلك الأحمر في خطي الطاقة','وصّل الأحمر من منفذ 5V إلى خط الموجب المضيء.','لا أرى السلك الأحمر. صِله من منفذ خمسة فولت إلى خط الموجب.'],
   black_ok:['تم التأكد: الأسود في خط السالب','الأحمر في الموجب والأسود في السالب.','ممتاز، تم التأكد من هذه الخطوة.'],
   black_ok_red_missing:['اشتباه: الأسود في مكانه لكن لا أرى الأحمر','تأكد أن السلك الأحمر ما زال في خط الموجب.',''],
   black_in_plus:['خطأ: الأسود في خط الموجب','السلك الأسود (GND) مكانه خط السالب (−).','توقف، السلك الأسود في خط الموجب. مكانه خط السالب.'],
-  black_unclear:['اشتباه: لا أعرف أين ينتهي الأسود','أبعد السلك عن وسط اللوحة ليظهر طرفه.','لا أعرف أين ينتهي السلك. أبعده عن وسط اللوحة حتى يظهر طرفه.'],
+  black_unclear:['لا أرى أين ينتهي الأسود','إن كان التوصيل مباشراً (داخل اللوحة) فهذا طبيعي: اضغط «تابع»، ويتحقق منه المدرب.','لا أعرف أين ينتهي السلك. أبعده عن وسط اللوحة حتى يظهر طرفه.'],
   black_unseen:['لا أرى السلك الأسود في خطي الطاقة','وصّل الأسود من منفذ GND إلى خط السالب المضيء.','لا أرى السلك الأسود. صِله من منفذ الأرضي إلى خط السالب.'],
   short:['خطر: قصر كهربائي','السلكان الأحمر والأسود في الخط نفسه. لو وُصّل الكيبل يتصل 5V بالأرضي مباشرة، فيسخن السلك وقد يتضرر الأردوينو أو منفذ الجهاز.','توقف، يوجد احتمال قصر كهربائي. لا توصل الكيبل.'],
   early_red_minus:['تحذير مبكر (تجريبي): الأحمر يتجه إلى السالب','رأيت لون السلك الأحمر في خط السالب قبل أن تثبت الصورة.','انتبه، هذا الخط غير صحيح. الأحمر مكانه خط الموجب.'],
@@ -114,11 +116,11 @@ const RULES = ['ركّب والكهرباء مفصولة، وشغّل بعد ا�
 const RULE_OF = {short:2, black_in_plus:2, red_in_minus:2, early_red_minus:2, early_black_plus:2, no_resistor:3, led_short_in_plus:3, early_led_plus:3, led_reversed:3,
   led_other_half:1, led_not_series:1, resistor_shorted:1, led_shorted:1, led_open:4, resistor_no_rail:4, resistor_across_rails:4, resistor_in_minus:4, early_resistor_minus:4};
 const STEPS = [
-  {id:'prep', t:'التجهيز', text:'افصل كيبل USB عن الأردوينو. ضع الأردوينو تحت اللوحة، واترك اللوحة فارغة.', say:'قبل البدء، افصل كيبل يو إس بي عن الأردوينو، واترك اللوحة فارغة.'},
-  {id:'resistor', t:'تركيب المقاومة', text:'رجل في أي فتحة من خط الموجب (+)، والرجل الثانية في أي فتحة داخل اللوحة (أي عمود). الدائرة الصفراء مجرد اقتراح. لا تضعها في خط السالب (−).', say:'ضع المقاومة على اللوحة.'},
-  {id:'led', t:'تركيب اللمبة', text:'الرجل الطويلة في أي فتحة من الفتحات الخضراء (عمود المقاومة نفسه، الجهة نفسها من المجرى)، والرجل القصيرة في أي فتحة من خط السالب (−). لا تضع القصيرة في خط الموجب.', say:'ضع اللمبة على اللوحة.'},
-  {id:'red', t:'السلك الأحمر', text:'وصّل السلك الأحمر من منفذ 5V في الأردوينو إلى أي فتحة في خط الموجب (+). لا تضعه في خط السالب.', say:'وصّل السلك الأحمر من منفذ فايف فولت إلى خط الموجب.'},
-  {id:'black', t:'السلك الأسود', text:'وصّل السلك الأسود من منفذ GND إلى أي فتحة في خط السالب (−). لا تضعه في خط الموجب: هذا قصر كهربائي.', say:'وصّل السلك الأسود من منفذ جي إن دي إلى خط السالب.'},
+  {id:'prep', t:'التجهيز', text:'افصل كيبل USB، واترك اللوحة فارغة.', say:'قبل البدء، افصل كيبل يو إس بي عن الأردوينو، واترك اللوحة فارغة.'},
+  {id:'resistor', t:'تركيب المقاومة', text:'رجل في خط الموجب (+) والأخرى داخل اللوحة. أو الرجلان في عمودين داخل اللوحة (توصيل مباشر).', say:'ضع المقاومة على اللوحة.'},
+  {id:'led', t:'تركيب اللمبة', text:'الرجل الطويلة في عمود المقاومة، والقصيرة في خط السالب (−) أو في عمود آخر.', say:'ضع اللمبة على اللوحة.'},
+  {id:'red', t:'السلك الأحمر', text:'من منفذ 5V إلى خط الموجب (+)، أو مباشرة إلى عمود المقاومة.', say:'وصّل السلك الأحمر من منفذ فايف فولت إلى خط الموجب.'},
+  {id:'black', t:'السلك الأسود', text:'من منفذ GND إلى خط السالب (−)، أو مباشرة إلى عمود رجل اللمبة القصيرة.', say:'وصّل السلك الأسود من منفذ جي إن دي إلى خط السالب.'},
   {id:'gate', t:'فحص ما قبل التشغيل', text:'', say:'الآن فحص ما قبل التشغيل. لا توصل الكيبل حتى يصبح كل سطر أخضر.'},
   {id:'power', t:'التشغيل', text:'', say:'اجتازت الدائرة الفحص. الآن وصّل كيبل يو إس بي.'}
 ];
@@ -132,7 +134,7 @@ fetch('../voice/voice.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(l
 let REC={};
 fetch('../app/voice/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(m=>{ REC=m||{}; }).catch(()=>{});
 const REC_FOR = { // message code or step id -> clip
-  resistor_ok:'ok', resistor_ok_hole:'ok', led_ok:'ok', red_ok:'red_seen', black_ok:'black_seen',
+  resistor_ok:'ok', resistor_ok_hole:'ok', resistor_ok_direct:'ok', led_ok:'ok', led_ok_direct:'ok', red_ok:'red_seen', black_ok:'black_seen',
   red_in_minus:'wrong_rail', short:'short', lost:'board_lost', hand:'hand_in_view', moving:'cam_moving', early_red_minus:'wrong_rail',
   'step:prep':'usb_unplug', 'step:resistor':'resistor_missing', 'step:led':'led_missing', 'step:gate':'usb_locked', 'step:power':'usb_ok',
   calib_ok:'calib_ok', cam_aim:'cam_aim', led_reversed:'led_reversed', mode_test:'mode_test', power_short:'short',
@@ -421,7 +423,7 @@ function placeParts(cov){
   const pr=S.parts.resistor, pl=S.parts.led;
   const jr = B.judgeResistorLegs(pr && pr.legs);
   const resNet = jr.state==='ok' || jr.code==='resistor_in_minus' ? jr.net : null;
-  const jl = B.judgeLedLegs(pl && pl.legs, resNet);
+  const jl = B.judgeLedLegs(pl && pl.legs, resNet, jr.state==='ok' ? jr.nets : null);
   if(pr && pr.why==='moved') jr.code='resistor_moved';
   if(pl && pl.why==='moved') jl.code='led_moved';
   return {resistor:jr, led:jl};
@@ -865,7 +867,7 @@ function enterStep(i){
   $('ledDiag').hidden = S.step.id!=='led';
   $('usbChk').hidden = S.step.id!=='prep';
   showLesson(S.step.id);
-  const dd = S.mode==='train' && DO_DONT[S.step.id]; $('doDont').hidden=!dd; if(dd){ $('doTxt').textContent=dd[0]; $('dontTxt').textContent=dd[1]; }
+  $('doDont').hidden=true;   // Dec 13: the step text already says it; one short text instead of three
   $('alert').hidden=true; S.earlyHole=null;
   $('manualBox').hidden=true; $('nextBtn').hidden = S.step.id!=='prep'; $('finishBuild').hidden=true;
   if(S.step.id==='prep'){ $('usbOff').checked=false; $('nextBtn').disabled=true; }
@@ -959,12 +961,12 @@ function evalStep(ev){
     else if(!S.early){ const v=msg(ev.view); const keep=S.committed&&S.committed.state==='bad'; setState('unknown',v[0],v[1],keep); }
     // the warning used to stay on the picture until the view was calm again; with a hand-held iPad that can be never
     if(w) S.earlySeen=now; else if(S.early && now-(S.earlySeen||0)>EARLY_CLEAR_MS){ S.early=null; S.earlyN=0; S.earlyHole=null; const v=msg(ev.view); setState('unknown',v[0],v[1]); }
-    S.cand=null; return;
+    S.cand=null; maybeManual(S.committed&&S.committed.state==='bad'?S.committed:null, now); return;
   }
   S.early=null; S.earlyN=0; S.earlyHole=null;
   const j = B.judgeStep(id, ev), key=j.state+':'+j.code;
-  if(!S.cand || S.cand.key!==key){ S.cand={key,j}; S.candSince=now; return; }
-  if(now-S.candSince<COMMIT_MS) return;
+  if(!S.cand || S.cand.key!==key){ S.cand={key,j}; S.candSince=now; maybeManual(S.committed,now); return; }
+  if(now-S.candSince<COMMIT_MS){ maybeManual(S.committed,now); return; }
   if(S.committed && S.committed.key===key) {
     // «I cannot see it yet»: said once, and only after the step's own explanation had time to finish (and again after a hand came and went)
     if(j.state==='unknown' && !S.committed.said && REC_FOR[j.code] && now-(S.stepAt||0)>UNSEEN_SAY_MS){ S.committed.said=true; say(msg(j.code)[2],false,j.code); }
@@ -977,9 +979,18 @@ function evalStep(ev){
   if(j.state==='ok'||j.state==='bad') S.unknownSince=now;
   maybeManual(j,now);
 }
-function maybeManual(j,now){ // camera can't see it for 8 s of stable view -> allow recorded manual confirmation
-  if((j.state==='unknown'||j.state==='warn') && now-S.unknownSince>8000 && ['resistor','led'].includes(S.step.id)){
-    $('manualBox').hidden=false; $('manualWhy').textContent = j.state==='warn' ? 'الكاميرا تشكّ في مكان القطعة. يمكنك المتابعة، لكن التشغيل سيبقى ممنوعاً حتى يتحقق المدرب منها.' : 'الكاميرا لم تتعرف على القطعة. يمكنك المتابعة، لكن التشغيل سيبقى ممنوعاً حتى يتحقق المدرب منها.'; }
+/* Dec 13: on a real board the picture was 'lost'/'moving' most of the time, and the old rule (8 s of a STILL picture,
+   resistor/LED only) never let the trainee go on: the session looked frozen. Now «تابع» appears 10 s into any build
+   step that the camera has not confirmed, whatever the picture. Nothing is unlocked by it: the pre-power check still
+   needs every line green or a trainer's confirmation. A confirmed danger on a still picture still has to be fixed. */
+const MANUAL_MS = 10000;
+function maybeManual(j,now){
+  if(!S.step || !['resistor','led','red','black'].includes(S.step.id) || !$('manualBox').hidden) return;
+  if(now-(S.stepAt||now)<MANUAL_MS) return;
+  if(j && j.state==='ok') return;
+  if(j && j.state==='bad') return;   // a danger seen on a still picture is fixed, not skipped
+  $('manualBox').hidden=false;
+  $('manualWhy').textContent='الكاميرا لم تتأكد من هذه الخطوة. يمكنك المتابعة، والتشغيل يبقى ممنوعاً حتى يتحقق المدرب.';
 }
 
 /* ---------------- gate (fail-safe) ----------------
@@ -987,8 +998,8 @@ function maybeManual(j,now){ // camera can't see it for 8 s of stable view -> al
    The trainee cannot tick anything. Lines the camera cannot verify need a trainer confirmation created on the
    server (confirm_safety); the page only keeps the server's answer {id, by, at, lines}. */
 const GATE_HOLD_MS = 1000;
-const GATE_LABEL={short:'لا يوجد قصر بين الأحمر والأسود',wires:'الأحمر في الموجب والأسود في السالب',resistor:'المقاومة موجودة في مكانها',led:'اللمبة موجودة في مكانها',
-  resistor_value:'قيمة المقاومة 220 أوم (أحمر، أحمر، بني)',led_polarity:'اللمبة على التوالي مع المقاومة: الرجل الطويلة في عمود المقاومة والقصيرة في خط السالب',no_extra:'لا توجد أسلاك أو قطع أخرى على اللوحة غير المطلوبة'};
+const GATE_LABEL={short:'لا يوجد قصر بين الأحمر والأسود',wires:'الأحمر من 5V والأسود من GND، كلٌّ في مكانه',resistor:'المقاومة موجودة في مكانها',led:'اللمبة موجودة في مكانها',
+  resistor_value:'قيمة المقاومة 220 أوم (أحمر، أحمر، بني)',led_polarity:'اللمبة بعد المقاومة: الطويلة مع المقاومة، والقصيرة نحو GND',no_extra:'لا توجد أسلاك أو قطع أخرى على اللوحة غير المطلوبة'};
 const FIX_TXT={trainee:'أصلحه أولاً. لا يمكن لأحد تجاوزه.',trainer:'يتحقق منه المدرب ويؤكّد بحسابه.',trainee_or_trainer:'أصلحه، أو يتحقق منه المدرب ويؤكّد بحسابه.',wait:'أبعد اليد وثبّت الكاميرا.'};
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function voidConfirm(why){
@@ -1262,6 +1273,7 @@ function drawOverlay(ev, ts){
   const rp=S.parts&&S.parts.resistor, rj=S.place&&S.place.resistor, resNet = rj && rj.state==='ok' ? rj.net : null;
   // the resistor's 5 connected holes stay lit in green after it is confirmed: this is what "connected" means
   if(resNet && id!=='resistor') strip(resNet, COL.ok, '');
+  else if(rj && rj.state==='ok' && rj.nets && id!=='resistor') rj.nets.forEach(n=>strip(n, COL.ok, ''));
   if(S.mode==='train' && ['resistor','led','red','black'].includes(id)) farRails();
   if(S.mode==='train' && id){
     if(id==='resistor'){ railSeg(S.rails.plus,-0.5,S.cols-0.5,tc,'rgba(255,210,63,.18)'); railTag('+','رجل هنا',tc); holeRing(C,0,tc,ts); forbid('-'); }

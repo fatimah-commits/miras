@@ -207,19 +207,32 @@ function judgeResistorLegs(legs){
   if(a===b) return {state:'bad', code:'resistor_shorted', at:legs};
   const r=[a,b].filter(isRail);
   if(r.length===2) return {state:'bad', code:'resistor_across_rails', at:legs};
-  if(r.length===0) return {state:'bad', code:'resistor_no_rail', at:legs};
+  // Direct wiring (Dec 13): no leg in a rail is NOT an error. The 5V wire can go straight into one leg's column
+  // and the LED into the other: 5V -> resistor -> LED -> GND is the same circuit without the rails.
+  if(r.length===0) return {state:'ok', code:'resistor_ok_direct', net:null, nets:[a,b], hole:null};
   const railLeg = isRail(a) ? legs[0] : legs[1], other = isRail(a) ? legs[1] : legs[0];
   if(r[0]==='R-') return {state:'bad', code:'resistor_in_minus', at:[railLeg], net:netOf(other), hole:other};
   return {state:'ok', code:'resistor_ok', net:netOf(other), hole:other, rail:railLeg};
 }
 /* LED step: one leg in the resistor's own column-half (same 5-hole strip), the other in the − rail.
    resNet = netOf(the resistor's leg that is not in a rail), or null if the camera did not confirm the resistor. */
-function judgeLedLegs(legs, resNet){
+function judgeLedLegs(legs, resNet, resNets){
   if(!legs) return {state:'unknown', code:'led_unseen'};
   const a=netOf(legs[0]), b=netOf(legs[1]);
   if(a===b) return {state:'bad', code:'led_shorted', at:legs};
   const has = n => a===n || b===n, other = n => a===n ? b : a, legAt = n => a===n ? legs[0] : legs[1];
   if(has('R+') && has('R-')) return {state:'bad', code:'no_resistor', at:legs};
+  // direct wiring: the resistor sits in two columns of the main area (resNets). The LED shares one of them;
+  // its other leg goes to the − rail or to a free column where the GND wire will go.
+  if(!resNet && resNets && resNets.length===2){
+    const joint = resNets.find(has);
+    if(joint){
+      const o=other(joint);
+      if(o==='R+') return {state:'bad', code:'led_short_in_plus', at:[legAt('R+')]};
+      if(resNets.includes(o)) return {state:'bad', code:'led_not_series', at:[legAt(o)]};   // across the resistor: LED gets nothing
+      return {state:'ok', code: o==='R-' ? 'led_ok' : 'led_ok_direct', at:legs, net:o};
+    }
+  }
   if(resNet && has(resNet)){
     const o=other(resNet);
     if(o==='R-') return {state:'ok', code:'led_ok', at:legs};
@@ -286,7 +299,7 @@ function judgeStep(step, ev){
       // the legs themselves (any column): a wrong placement is an error, a right one is confirmed
       if(P && P.code==='view_noisy') return {state:'unknown', code:'view_noisy'};
       if(P && P.state==='bad') return {state:'bad', code:P.code, at:P.at};
-      if(P && P.state==='ok') return {state:'ok', code:'resistor_ok', net:P.net};
+      if(P && P.state==='ok') return {state:'ok', code:P.code==='resistor_ok_direct'?P.code:'resistor_ok', net:P.net};
       if(ev.reach && ev.reach.resistor==='wrong') return {state:'bad', code:'resistor_in_minus'};
       if(r.seen && r.near==null && confident(r)) return {state:'unknown', code:'resistor_legs_unseen'};
       if(r.seen && !confident(r)) return {state:'unknown', code:'resistor_low_conf'};
@@ -298,7 +311,7 @@ function judgeStep(step, ev){
       const l = ev.led||{}, P = ev.place && ev.place.led;
       if(P && P.code==='view_noisy') return {state:'unknown', code:'view_noisy'};
       if(P && P.state==='bad') return {state:'bad', code:P.code, at:P.at};
-      if(P && P.state==='ok') return {state:'ok', code:'led_ok'};
+      if(P && P.state==='ok') return {state:'ok', code:P.code==='led_ok_direct'?P.code:'led_ok'};
       if(P && P.state==='warn') return {state:'warn', code:P.code, at:P.at};
       if(ev.reach && ev.reach.led==='wrong') return {state:'bad', code:'led_short_in_plus'};
       if(l.seen && l.near==null && confident(l)) return {state:'unknown', code:'led_legs_unseen'};
