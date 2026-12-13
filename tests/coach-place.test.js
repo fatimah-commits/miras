@@ -12,7 +12,21 @@ t('resistor net follows its column', B.judgeResistorLegs([P(3),M(17,2)]).net==='
 t('resistor leg in − rail -> bad resistor_in_minus', B.judgeResistorLegs([N(17),M(17,0)]).code==='resistor_in_minus');
 t('resistor legs in same strip -> resistor_shorted', B.judgeResistorLegs([M(8,0),M(8,4)]).code==='resistor_shorted');
 t('resistor between + and − -> resistor_across_rails', B.judgeResistorLegs([P(8),N(9)]).code==='resistor_across_rails');
-t('resistor with no rail leg -> resistor_no_rail', B.judgeResistorLegs([M(8,0),M(12,0)]).code==='resistor_no_rail');
+// Dec 13: direct wiring (5V wire straight into a resistor column, no rails) is a valid circuit, not an error
+{ const jr=B.judgeResistorLegs([M(8,0),M(12,0)]);
+  t('resistor with both legs inside the board -> ok (direct wiring)', jr.state==='ok' && jr.code==='resistor_ok_direct');
+  t('direct resistor keeps both columns', jr.nets && jr.nets.join()==='T8,T12');
+  const N2=jr.nets;
+  t('direct: LED long leg with resistor, short leg in another column -> ok', B.judgeLedLegs([M(12,3),M(16,2)],null,N2).code==='led_ok_direct');
+  t('direct: LED short leg in − rail -> ok', B.judgeLedLegs([M(8,1),N(20)],null,N2).state==='ok');
+  t('direct: LED across the resistor (both its columns) -> led_not_series', B.judgeLedLegs([M(8,1),M(12,1)],null,N2).code==='led_not_series');
+  t('direct: LED short leg in + rail -> danger', B.judgeLedLegs([M(12,1),P(20)],null,N2).code==='led_short_in_plus');
+  t('direct: LED between + and − still no_resistor', B.judgeLedLegs([P(9),N(12)],null,N2).code==='no_resistor');
+  t('direct: LED legs in one strip still led_shorted', B.judgeLedLegs([M(16,1),M(16,3)],null,N2).code==='led_shorted');
+  t('direct: LED not touching the resistor -> not ok', B.judgeLedLegs([M(20,1),M(22,1)],null,N2).state!=='ok');
+  t('direct: step judgement reports resistor_ok_direct', B.judgeStep('resistor',{view:'ok',place:{resistor:jr}}).code==='resistor_ok_direct');
+  // the real-circuit rule agrees: 5V -> T8 -> resistor -> T12 -> LED -> T16 -> GND lights (app engine, nets)
+}
 t('resistor unseen -> unknown', B.judgeResistorLegs(null).state==='unknown');
 
 // LED: any hole of the resistor strip + any hole of the − rail

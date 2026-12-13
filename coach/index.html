@@ -97,13 +97,13 @@ th{color:var(--dim);font-weight:500}
 <div class="app">
  <header class="bar">
   <svg class="logo" viewBox="0 0 64 64" width="28" height="28" style="vertical-align:middle;margin-inline-end:8px;flex:none" role="img" aria-label="شعار مراس"><g fill="none" stroke="#e2b54e" stroke-width="7" stroke-linecap="square"><path d="M6 22V6H22"/><path d="M42 6H58V22"/><path d="M58 42V58H42"/><path d="M22 58H6V42"/></g><rect x="21" y="29" width="22" height="7" fill="#f1f4ec"/><rect x="28.5" y="21.5" width="7" height="22" fill="#f1f4ec"/></svg><b>مراس · المدرب المباشر</b><span class="sub">إرشاد فوق اللوحة الحقيقية وفحص قبل التشغيل</span>
-  <nav><span class="sub" id="whoTop" hidden></span><a href="../app/">العودة إلى مراس</a></nav>
+  <nav><span class="sub" id="whoTop" hidden></span><a href="../lab/">التعرف على القطع</a><a href="../app/">العودة إلى مراس</a></nav>
  </header>
 
  <!-- start -->
  <section class="card" id="start">
   <h2>قبل البدء</h2>
-  <p>المدرب المباشر يرسم الإرشادات فوق لوحة التجارب نفسها في الكاميرا، ويفحص الدائرة قبل أن يُسمح بتوصيل كيبل USB.</p>
+  <p>إرشادات فوق لوحة التجارب في الكاميرا، وفحص للدائرة قبل توصيل كيبل USB.</p>
   <div class="row" style="margin:10px 0">
    <span class="mut">الوضع:</span>
    <div class="seg" id="modeSeg"><button data-v="train" aria-pressed="true">وضع التدريب</button><button data-v="test" aria-pressed="false">وضع الاختبار</button></div>
@@ -125,9 +125,7 @@ th{color:var(--dim);font-weight:500}
    <h3>قبل تشغيل الكاميرا</h3>
    <ol style="margin:4px 0;padding-inline-start:22px">
     <li>اللوحة <b>فارغة</b>، وكيبل USB <b>مفصول</b>.</li>
-    <li>ثبّت الآيباد على حامل فوق اللوحة (من فوق أو بميلان خفيف). المهم أن تظهر اللوحة <b>كاملة</b> في الصورة.</li>
-    <li>الأردوينو بجانب اللوحة من جهة خطي الطاقة اللذين ستستخدمهما.</li>
-    <li>إذا اهتز الآيباد: انتظر ثانيتين، الإرشادات ترجع وحدها. وإن احتجت «إعادة ضبط اللوحة» فالجلسة لا تبدأ من جديد.</li>
+    <li>الآيباد <b>ثابت على حامل</b>، واللوحة كاملة في الصورة.</li>
    </ol>
    <p class="mut">الصور تُحلَّل داخل الجهاز ولا تُرسل لأي خادم.</p>
   </div>
@@ -138,7 +136,7 @@ th{color:var(--dim);font-weight:500}
   <div class="grid">
    <div>
     <div class="stage" id="stage"><canvas id="cv"></canvas><div class="chip" id="chip" hidden></div><div class="alert" id="alert" role="alert" hidden></div><div class="banner" id="banner" hidden></div><div class="ph" id="ph" hidden></div><div class="recnote" id="recNote" role="status" hidden>الكاميرا تعمل وتصوّر الآن، والتحليل داخل الجهاز فقط (لا تُحفظ ولا تُرسل).</div></div>
-    <div class="legend" style="margin-top:8px"><span class="t">أصفر: ضعها هنا (أي فتحة في المكان المضيء)</span><span class="g">أخضر: صحيح ومؤكد</span><span class="y">برتقالي: اشتباه</span><span class="r">أحمر: خطأ، أصلحه</span><span class="u">رمادي: لا أرى بوضوح</span></div>
+    <div class="legend" style="margin-top:8px"><span class="t">أصفر: ضعها هنا</span><span class="g">أخضر: صحيح</span><span class="y">برتقالي: اشتباه</span><span class="r">أحمر: خطأ</span><span class="u">رمادي: غير واضح</span></div>
     <details class="tech"><summary>معلومات تقنية للمدرب</summary><p class="tech" id="tech"></p></details>
    </div>
    <aside class="side">
@@ -159,6 +157,10 @@ th{color:var(--dim);font-weight:500}
      <div id="stepBox" hidden>
       <h3 id="stepTitle"></h3>
       <div class="state" id="stepState">…</div>
+      <div id="manualBox" hidden>
+       <button class="btn small" id="manualBtn">تابع ←</button>
+       <p class="mut" id="manualWhy" style="margin:4px 0 0"></p>
+      </div>
       <p id="stepText"></p>
       <div class="dodont" id="doDont" hidden><div class="do"><b>افعل</b><span id="doTxt"></span></div><div class="dont"><b>لا تفعل</b><span id="dontTxt"></span></div></div>
       <svg class="diag" id="ledDiag" viewBox="0 0 300 110" hidden aria-hidden="true">
@@ -174,10 +176,6 @@ th{color:var(--dim);font-weight:500}
        <button class="btn small" id="nextBtn" hidden>التالي</button>
        <button class="btn small" id="finishBuild" hidden>انتهيت من التركيب، افحص</button>
       </div>
-      <div id="manualBox" hidden>
-       <p class="mut" id="manualWhy"></p>
-       <button class="btn ghost small" id="manualBtn">تابع (سيراجعها المدرب قبل التشغيل)</button>
-      </div>
       <label class="chk" id="usbChk" hidden><input type="checkbox" id="usbOff"> <span>كيبل USB مفصول عن الأردوينو الآن.</span></label>
      </div>
 
@@ -190,7 +188,7 @@ th{color:var(--dim);font-weight:500}
      <!-- gate -->
      <div id="gateBox" hidden>
       <h3>فحص ما قبل التشغيل</h3>
-      <p class="mut">لا يُسمح بتوصيل الكيبل حتى يصبح كل سطر أخضر ويبقى أخضر لحظة. السطر الأصفر يمنع أيضاً: النظام لا يخمّن. السطر الأحمر خطأ خطير لا يتجاوزه أحد.</p>
+      <p class="mut">التشغيل ممنوع حتى تصبح كل الأسطر خضراء. السطر الأحمر خطر لا يتجاوزه أحد.</p>
       <ul class="gate" id="gateList"></ul>
       <div class="row"><button class="btn" id="allowBtn">اسمح بالتشغيل</button><button class="btn ghost small" id="trainerBtn">تأكيد المدرب (بحسابه)</button></div>
       <p class="mut" id="trainerHint"></p>
@@ -257,8 +255,8 @@ th{color:var(--dim);font-weight:500}
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.26.0/dist/ort.wasm.min.js"></script>
 <script src="../app/vendor/supabase-2.119.0.js"></script>
 <script src="../app/config.js"></script>
-<script src="board.js?v=8"></script>
+<script src="board.js?v=9"></script>
 <script src="autocal.js?v=2"></script>
-<script src="coach.js?v=19"></script>
+<script src="coach.js?v=20"></script>
 </body>
 </html>

@@ -114,8 +114,28 @@ let pass=0, fail=0; const t=(n,ok,i='')=>{ ok?pass++:fail++; console.log((ok?'�
   t(`رجل المقاومة في خط السالب عند العمود ${MX+1}: خطأ مؤكد`, r.committed==='resistor_in_minus', JSON.stringify(r));
   await p.evaluate(()=>__coach.enterStep(1));
   await p.evaluate(([X])=>__parts([[X,0,X+4,0,'#d8b98e']]),[RX]);
-  r=await settle(r=>r.committed==='resistor_no_rail');
-  t('المقاومة داخل اللوحة بلا خط الموجب: خطأ', r.committed==='resistor_no_rail', JSON.stringify(r));
+  r=await settle(r=>r.committed==='resistor_ok_direct');
+  t('المقاومة داخل اللوحة بلا خط الموجب: توصيل مباشر صحيح', r.committed==='resistor_ok_direct', JSON.stringify(r));
+  // 13 ديسمبر: توصيل مباشر كما في لوحة حقيقية: المقاومة بين عمودين، واللمبة من عمودها الثاني إلى عمود آخر
+  await p.evaluate(()=>__coach.enterStep(2));
+  await p.evaluate(([X])=>__parts([[X,0,X+4,0,'#d8b98e'],[X+4,2,X+8,2,'#e8e8e8']]),[RX]);
+  r=await settle(r=>r.committed==='led_ok_direct');
+  t('توصيل مباشر: اللمبة بعد المقاومة ورجلها القصيرة في عمود آخر: صحيحة', r.committed==='led_ok_direct' && r.state==='ok', JSON.stringify(r));
+  await p.evaluate(()=>__coach.enterStep(2));
+  await p.evaluate(([X])=>__parts([[X,0,X+4,0,'#d8b98e'],[X,2,X+4,2,'#e8e8e8']]),[RX]);
+  r=await settle(r=>r.committed==='led_not_series');
+  t('توصيل مباشر: اللمبة على طرفي المقاومة نفسها: خطأ', r.committed==='led_not_series' && r.state==='bad', JSON.stringify(r));
+  // 13 ديسمبر: الكاميرا لا ترى اللوحة (كما في تسجيل الآيباد): زر «تابع» يظهر بعد 10 ثوانٍ ولا تبقى الجلسة عالقة
+  await p.evaluate(()=>{ __parts([]); __coach.enterStep(3); __draw(0,0,0,true); });
+  await p.waitForTimeout(4000);
+  const manEarly=await p.evaluate(()=>document.getElementById('manualBox').hidden);
+  await p.waitForTimeout(7500);
+  const man=await p.evaluate(()=>({hidden:document.getElementById('manualBox').hidden, view:__coach.S.view, step:__coach.S.step.id}));
+  t('الصورة ضائعة في خطوة السلك الأحمر: «تابع» لا يظهر مبكراً ثم يظهر بعد 10 ثوانٍ', manEarly && !man.hidden && man.view!=='ok', JSON.stringify(man));
+  await p.evaluate(()=>document.getElementById('manualBtn').click());
+  t('«تابع» ينقل إلى الخطوة التالية (السلك الأسود)', await p.evaluate(()=>__coach.S.step.id==='black'));
+  await p.evaluate(()=>{ __draw(0,0,0); });
+  await p.waitForTimeout(2500);
   // ---------- لوحة فارغة والكاميرا تهتز: لا تنبيه كاذب (ما ظهر على الآيباد 19 نوفمبر) ----------
   await p.evaluate(()=>__coach.enterStep(1));
   const shake=await p.evaluate(async()=>{ __parts([]); let bad=null;

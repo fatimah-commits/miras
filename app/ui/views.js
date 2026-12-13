@@ -110,6 +110,7 @@ export const views = {
           <button role="radio" data-k="cam" aria-checked="${kind==='cam'}"><b>بالكاميرا</b><span>على القطع الحقيقية، والآيباد على حامل فوق اللوحة</span></button>
         </div>
         <div class="row"><a class="btn big" id="go" href="${href(kind,'train')}">بدء التدريب</a><a class="link" id="goTest" href="${href(kind,'test')}">جاهز؟ ادخل الاختبار بلا تلميحات</a></div>
+        <p class="dim"><a class="link" href="../lab/">التعرف على القطع بالكاميرا</a>: ارفع المقاومة أو اللمبة أمام الكاميرا، ويكتب النموذج اسمها.</p>
       </section>
       ${pend ? `<p class="state warn">${num(pend)} محاولة محفوظة على هذا الجهاز ولم تُرسل بعد. تُرسل تلقائياً عند الاتصال.</p>` : ''}
       ${isGuest ? '' : list.length ? `
