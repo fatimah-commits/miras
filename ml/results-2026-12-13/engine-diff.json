@@ -1,0 +1,76 @@
+{
+ "date": "2026-12-13",
+ "states": 804972,
+ "agree": 764416,
+ "differ": 40556,
+ "kinds": 3,
+ "differences": [
+  {
+   "old_new": "[false,false,null,[\"led_shorted\"]] -> [false,false,null,[\"led_shorted\",\"resistor_shorted\"]]",
+   "count": 32024,
+   "example": {
+    "wires": [],
+    "resistor": {
+     "a": "rail:+:5",
+     "b": "rail:+:5"
+    },
+    "led": {
+     "anode": "rail:+:5",
+     "cathode": "rail:+:5"
+    }
+   }
+  },
+  {
+   "old_new": "[false,false,null,[\"led_shorted\",\"pins_bridged\"]] -> [false,false,null,[\"led_shorted\",\"pins_bridged\",\"resistor_shorted\"]]",
+   "count": 7616,
+   "example": {
+    "wires": [
+     {
+      "a": "pin:5V",
+      "b": "rail:+:5"
+     },
+     {
+      "a": "pin:3V3",
+      "b": "rail:+:5"
+     }
+    ],
+    "resistor": {
+     "a": "rail:+:5",
+     "b": "rail:+:5"
+    },
+    "led": {
+     "anode": "rail:+:5",
+     "cathode": "rail:+:5"
+    }
+   }
+  },
+  {
+   "old_new": "[false,true,\"5V\",[]] -> [false,false,\"3V3\",[\"no_resistor\"]]",
+   "count": 916,
+   "example": {
+    "wires": [
+     {
+      "a": "pin:5V",
+      "b": "rail:+:5"
+     },
+     {
+      "a": "pin:GND1",
+      "b": "rail:-:5"
+     },
+     {
+      "a": "pin:3V3",
+      "b": "h:a:10"
+     }
+    ],
+    "resistor": {
+     "a": "rail:+:5",
+     "b": "h:a:10"
+    },
+    "led": {
+     "anode": "h:a:10",
+     "cathode": "rail:-:5"
+    }
+   }
+  }
+ ]
+}
