@@ -401,6 +401,11 @@ function partEvidence(cls){
 /* Where are the resistor's and the LED's legs? Training mode: the holes that became covered during the step
    (the board was empty at calibration and the resistor goes in first). Test mode: all parts at once, split into
    groups; each group is matched to a part by the model's box or by where its legs are. */
+/* Unlinked link /coach/?start=led (training mode): the resistor and the wires are already on the board when the board
+   is set up, so the session starts at the LED step. The resistor is then part of the empty-board picture and the camera
+   cannot see which column it is in: an LED with its short leg in the − rail is accepted, and a short leg in the + rail
+   is still an error. Normal links are unchanged. */
+const START_LED = /[?&]start=led\b/.test(location.search);
 function placeParts(cov){
   S.parts=S.parts||{};
   const id=S.step&&S.step.id, rails=S.rails, test=S.mode==='test';
@@ -423,7 +428,8 @@ function placeParts(cov){
   const pr=S.parts.resistor, pl=S.parts.led;
   const jr = B.judgeResistorLegs(pr && pr.legs);
   const resNet = jr.state==='ok' || jr.code==='resistor_in_minus' ? jr.net : null;
-  const jl = B.judgeLedLegs(pl && pl.legs, resNet, jr.state==='ok' ? jr.nets : null);
+  let jl = B.judgeLedLegs(pl && pl.legs, resNet, jr.state==='ok' ? jr.nets : null);
+  if(START_LED && !test && jl.code==='led_res_unknown') jl={state:'ok', code:'led_ok', at:pl.legs};
   if(pr && pr.why==='moved') jr.code='resistor_moved';
   if(pl && pl.why==='moved') jl.code='led_moved';
   return {resistor:jr, led:jl};
@@ -753,7 +759,7 @@ async function saveToAccount(sess){
 }
 
 /* ---------------- setup (calibration) ---------------- */
-const AUTO_TXT='اللوحة يجب أن تكون فارغة الآن: أزل أي قطعة أو سلك عنها. وجّه الكاميرا إلى اللوحة كاملة وثبّتها. أتعرّف على الفتحات وخطي الطاقة تلقائياً…';
+const AUTO_TXT=(/[?&]start=led\b/.test(location.search) ? 'ارفع اللمبة فقط عن اللوحة، واترك المقاومة والأسلاك.' : 'اللوحة يجب أن تكون فارغة الآن: أزل أي قطعة أو سلك عنها.')+' وجّه الكاميرا إلى اللوحة كاملة وثبّتها. أتعرّف على الفتحات وخطي الطاقة تلقائياً…';
 const AUTO_WHY={few_holes:'لا أرى فتحات اللوحة بوضوح. قرّب الكاميرا أو زد الإضاءة.', no_lattice:'لا أرى فتحات اللوحة بوضوح. قرّب الكاميرا أو زد الإضاءة.', rows_not_found:'أرى فتحات لكن لا أميّز صفوف اللوحة. اجعل اللوحة كلها داخل الصورة.', rails_unclear:'لا أرى الخطين الأحمر والأزرق لخطي الطاقة المستخدمين بوضوح. أبعد اليد عنهما.', cols_partial:'جزء من اللوحة خارج الصورة أو مغطّى. أظهر اللوحة كاملة.'};
 const ac=document.createElement('canvas'), actx=ac.getContext('2d',{willReadFrequently:true});
 function autoTry(){
@@ -849,6 +855,7 @@ $('setupDone').onclick=()=>{
   log('setup',{cols:S.cols, auto:!!S.autoDone, resume:!!same});
   $('setupBox').hidden=true;
   if(same){ enterStep(R0.idx); banner('رجعنا إلى الخطوة نفسها، وما ركّبته محفوظ.','ok'); }
+  else if(START_LED && S.mode!=='test'){ S.parts={}; S.place={}; S.cov=null; S.stepBase=new Set(); enterStep(STEPS.findIndex(s=>s.id==='led')); }
   else { if(R0) banner('تغيّر حجم اللوحة أو مكان خطي الطاقة، فبدأنا من أول خطوة.','warn'); S.stepIdx=0; enterStep(0); }
 };
 $('recalBtn').onclick=()=>{ log('recalibrate',{});
