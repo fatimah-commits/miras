@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>مراس</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#0F4A34;--g2:#0b3a29;--gold:#E2B54E}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--g2);color:#eef2ef;font-family:"Readex Pro",system-ui,sans-serif;display:flex;flex-direction:column}
+header{background:var(--g);padding:18px 24px;display:flex;align-items:center;gap:14px;border-bottom:4px solid var(--gold)}
+header b{font-size:1.6rem}
+header span{opacity:.8}
+main{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;padding:32px;align-content:center;max-width:1200px;width:100%;margin:0 auto}
+a.go{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:#eef2ef;background:var(--g);border:2px solid var(--gold);padding:34px 26px;min-height:220px}
+a.go:active{transform:scale(.98)}
+a.go i{font-style:normal;color:var(--g2);background:var(--gold);width:48px;height:48px;display:grid;place-items:center;font-weight:700;font-size:1.5rem}
+a.go b{font-size:1.7rem}
+a.go span{opacity:.85;font-size:1.05rem}
+</style>
+</head>
+<body>
+<header><svg viewBox="0 0 64 64" width="38" height="38" role="img" aria-label="شعار مراس"><g fill="none" stroke="#e2b54e" stroke-width="7" stroke-linecap="square"><path d="M6 22V6H22"/><path d="M42 6H58V22"/><path d="M58 42V58H42"/><path d="M22 58H6V42"/></g><rect x="21" y="29" width="22" height="7" fill="#f1f4ec"/><rect x="28.5" y="21.5" width="7" height="22" fill="#f1f4ec"/></svg><b>مراس</b><span>تغذية لوحة التجارب من الأردوينو</span></header>
+<main>
+  <a class="go" href="../app/?ready=1#/sim/train"><i>1</i><b>المحاكاة</b><span>الدائرة على الشاشة: فحص كل توصيلة وخطأ القطبية.</span></a>
+  <a class="go" href="../coach/?start=led"><i>2</i><b>الكاميرا</b><span>المدرب المباشر فوق اللوحة الحقيقية.</span></a>
+  <a class="go" href="../lab/"><i>3</i><b>التعرف على القطع</b><span>نموذج الذكاء الاصطناعي يسمّي القطع أمام الكاميرا.</span></a>
+</main>
+</body>
+</html>
