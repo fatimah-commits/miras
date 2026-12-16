@@ -805,7 +805,7 @@ function renderSetup(){
   $('setupText').textContent = auto ? AUTO_TXT+(S.autoWhy?' '+S.autoWhy:'')+(S.autoFails>=6?' إن لم ينجح، المس الفتحات الأربع في زوايا اللوحة بأي ترتيب.':'')
     : k<4 ? `المس الفتحات الأربع في زوايا اللوحة، بأي ترتيب (${k+1} من 4).`
     : k<6 ? SETUP_TXT[k]
-    : (S.autoDone ? 'تعرّفت على اللوحة تلقائياً. ' : '')+'تأكد أن اللوحة فارغة، وأن النقاط فوق الفتحات، وأن النقاط الحمراء على خط الموجب (+) والزرقاء على السالب (−). هذان الخطان فقط هما المستخدمان في الجلسة، لا خطا الجهة الأخرى. اسحب أي زاوية لتعديلها، ثم اضغط «ابدأ».';
+    : (S.autoDone ? 'تعرّفت على اللوحة تلقائياً. ' : '')+(START_LED ? 'تأكد أن اللمبة مرفوعة عن اللوحة (المقاومة والأسلاك تبقى)، وأن' : 'تأكد أن اللوحة فارغة، وأن')+' النقاط فوق الفتحات، وأن النقاط الحمراء على خط الموجب (+) والزرقاء على السالب (−). هذان الخطان فقط هما المستخدمان في الجلسة، لا خطا الجهة الأخرى. اسحب أي زاوية لتعديلها، ثم اضغط «ابدأ».';
   $('setupDone').disabled = k<6;
   // mini diagram: board with the hole to tap highlighted
   const W=300,H=120,cx=i=>20+i*(260/(S.cols-1)), ry=r=>36+B.rowY(r)*6.4;
@@ -1327,7 +1327,9 @@ function drawNames(){
   if(performance.now()-S.detAt>=DET_MAX_AGE) return;
   const L=lw(), fs=Math.max(13,L*6.5);
   for(const d of S.dets){ if(!AR_NAME[d.cls]) continue;
-    const sure=d.s>=B.GATE_MIN_CONF, c=!sure?COL.warn:d.cls==='led'?'#ff4fd8':d.cls==='resistor'?'#7CFC00':'#5ab4ff';
+    // an Arduino is never this small in the picture (Dec 16: her green LED was named «الأردوينو»): box without a name
+    const tiny = d.cls==='arduino' && Math.max(d.x2-d.x1,d.y2-d.y1) < 0.15*Math.min(S.srcW||1e9,S.srcH||1e9);
+    const sure=d.s>=B.GATE_MIN_CONF && !tiny, c=!sure?COL.warn:d.cls==='led'?'#ff4fd8':d.cls==='resistor'?'#7CFC00':'#5ab4ff';
     ctx.save(); ctx.strokeStyle=c; ctx.lineWidth=L*0.9; ctx.setLineDash(sure?[]:[L*3,L*2]); ctx.strokeRect(d.x1,d.y1,d.x2-d.x1,d.y2-d.y1); ctx.setLineDash([]);
     if(sure){ const t=AR_NAME[d.cls]; ctx.font=`600 ${fs}px "Readex Pro",sans-serif`; ctx.textBaseline='top'; ctx.direction='rtl'; ctx.textAlign='left';
       const tw=ctx.measureText(t).width, ty=Math.max(0,d.y1-fs-6); ctx.fillStyle=c; ctx.fillRect(d.x1,ty,tw+10,fs+6); ctx.fillStyle='#0b2a1f'; ctx.fillText(t,d.x1+5,ty+3); }
