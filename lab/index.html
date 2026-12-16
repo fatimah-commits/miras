@@ -116,7 +116,10 @@ async function detect(src, w, h){
     // Dec 13, measured on real iPad clips: on an EMPTY board the model boxed the whole board as «LED» (57 of 85 frames).
     // An LED or a resistor never fills a fifth of the picture or 60% of its width, even held close: such a box is dropped.
     if((cls==='led'||cls==='resistor') && (bw*bh>0.2*w*h || bw>0.6*w || bh>0.6*h)) continue;
-    res.push({cls, s, x1:Math.max(0,x1), y1:Math.max(0,y1), x2:Math.min(w,x2), y2:Math.min(h,y2)});
+    // Dec 16, on her iPad: a small green LED was named «الأردوينو». An Arduino board is never that small in the picture:
+    // such a box is kept but not named (shown as «لم أتمكن من التعرف عليها»).
+    const sc = cls==='arduino' && Math.max(bw,bh) < 0.15*Math.min(w,h) ? Math.min(s, SURE-0.01) : s;
+    res.push({cls, s:sc, x1:Math.max(0,x1), y1:Math.max(0,y1), x2:Math.min(w,x2), y2:Math.min(h,y2)});
   }
   return res;
 }
