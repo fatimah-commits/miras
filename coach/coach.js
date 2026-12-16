@@ -1170,7 +1170,7 @@ function frame(ts){
   if(S.src.tagName==='VIDEO' && S.src.readyState<2) return;
   if(S.kind==='cam') ctx.clearRect(0,0,cvs.width,cvs.height); else ctx.drawImage(S.src,0,0,cvs.width,cvs.height);
   S._fpsN++; if(ts-S._fpsT>1000){ S.fps=S._fpsN; S._fpsN=0; S._fpsT=ts; }
-  if(S.phase==='setup'){ autoTry(); drawSetup(); chip('ضبط اللوحة','warn'); return; }
+  if(S.phase==='setup'){ autoTry(); if(S.ortReady && performance.now()-S.detAt>DET_EVERY) detect(); drawSetup(); drawNames(); chip('ضبط اللوحة','warn'); return; }
   if(!S.H || !S.ref) return;
   pctx.drawImage(S.src,0,0,pc.width,pc.height);
   const img=pctx.getImageData(0,0,pc.width,pc.height), k=pc.width/S.srcW;
@@ -1265,7 +1265,7 @@ function drawOverlay(ev, ts){
   ctx.setLineDash(S.view==='lost'?[L*4,L*4]:[]); ctx.strokeStyle=color; poly(quad(0.8)); ctx.stroke(); ctx.setLineDash([]);
   railSeg(S.rails.plus,-0.5,S.cols-0.5,'rgba(255,93,93,.8)','rgba(255,93,93,.10)');
   railSeg(S.rails.minus,-0.5,S.cols-0.5,'rgba(90,147,255,.8)','rgba(90,147,255,.10)');
-  if(S.view==='lost'){ const long = S.lostFrom && performance.now()-S.lostFrom>8000; chip(long ? 'لم أجد اللوحة بعد: ثبّت الجهاز فوقها، أو اضغط «إعادة ضبط اللوحة»' : 'أبحث عن اللوحة… ثبّت الجهاز لحظة','warn'); return; }
+  if(S.view==='lost'){ const long = S.lostFrom && performance.now()-S.lostFrom>8000; chip(long ? 'لم أجد اللوحة بعد: ثبّت الجهاز فوقها، أو اضغط «إعادة ضبط اللوحة»' : 'أبحث عن اللوحة… ثبّت الجهاز لحظة','warn'); drawNames(); return; }
   // guidance (training mode only). Nothing is tied to one column: column 10 is only a suggestion ring.
   const id=S.step&&S.step.id, T=B.targets(S.cols), C=T.col-1;
   const tc = COL.target;   // where to put it is always yellow; right/wrong is shown on the legs themselves and in the card
@@ -1311,6 +1311,20 @@ function drawOverlay(ev, ts){
   else if(id==='power') chip('التشغيل: راقب اللمبة','ok');
   else if(S.mode==='test') chip('وضع الاختبار: لا إرشاد','');
   else chip('','');
+}
+
+/* Part names from the model (same names and threshold as the lab page), drawn while the board is not locked yet
+   (setup, or board lost), so the picture shows what the model sees. Display only: no rule or gate uses this. */
+const AR_NAME={led:'اللمبة',resistor:'المقاومة',arduino:'الأردوينو'};
+function drawNames(){
+  if(performance.now()-S.detAt>=DET_MAX_AGE) return;
+  const L=lw(), fs=Math.max(13,L*6.5);
+  for(const d of S.dets){ if(!AR_NAME[d.cls]) continue;
+    const sure=d.s>=B.GATE_MIN_CONF, c=!sure?COL.warn:d.cls==='led'?'#ff4fd8':d.cls==='resistor'?'#7CFC00':'#5ab4ff';
+    ctx.save(); ctx.strokeStyle=c; ctx.lineWidth=L*0.9; ctx.setLineDash(sure?[]:[L*3,L*2]); ctx.strokeRect(d.x1,d.y1,d.x2-d.x1,d.y2-d.y1); ctx.setLineDash([]);
+    if(sure){ const t=AR_NAME[d.cls]; ctx.font=`600 ${fs}px "Readex Pro",sans-serif`; ctx.textBaseline='top'; ctx.direction='rtl'; ctx.textAlign='left';
+      const tw=ctx.measureText(t).width, ty=Math.max(0,d.y1-fs-6); ctx.fillStyle=c; ctx.fillRect(d.x1,ty,tw+10,fs+6); ctx.fillStyle='#0b2a1f'; ctx.fillText(t,d.x1+5,ty+3); }
+    ctx.restore(); }
 }
 
 /* test hook for automated checks (no effect on users) */
