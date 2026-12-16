@@ -61,6 +61,9 @@ async function route(){
   voice.stop();
   const [, page='', arg] = h.split('/');
   const role = app.me?.role;
+  // الرابط الموصّل مسبقاً (?ready=1) يفتح المحاكاة مباشرة، بحساب أو بدونه
+  const ready = /[?&]ready=1\b/.test(location.search) && page==='sim';
+  if(ready && !app.me) guest.start();
   const asGuest = !app.me && guest.on;
   const home = !app.me ? (asGuest ? 'home' : 'welcome') : (role==='trainee' ? 'home' : 'trainer');
   const open = ['welcome','login','signup','forgot','reset'];
@@ -71,7 +74,7 @@ async function route(){
   if(app.me && ['login','signup'].includes(p)) p = home;
   if(p==='trainer' && !['trainer','admin'].includes(role)) p = home;
   if(p==='admin' && role!=='admin') p = home;
-  if(p==='sim' && role!=='trainee' && !asGuest) p = home;
+  if(p==='sim' && role!=='trainee' && !asGuest && !ready) p = home;
   if(p!==page) history.replaceState(null, '', '#/'+p);
   const a = p===page ? arg : undefined;
   nav();

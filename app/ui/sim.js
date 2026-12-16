@@ -34,8 +34,18 @@ const STEP_TEXT = {
 };
 
 // القطع: كل قطعة لها طرفان، كل طرف إما في عقدة أو حر في موضع
+// رابط غير ظاهر في القوائم (?ready=1): تفتح المحاكاة والدائرة موصّلة توصيلاً صحيحاً، لعرضها أمام الحضور
+const READY = /[?&]ready=1\b/.test(location.search);
 function initialItems(){
   const loose = (x,y) => ({ node:null, x, y });
+  const at = node => ({ node, x:0, y:0 });
+  if(READY) return [
+    { id:'w1', kind:'wire', color:'red',    ends:[at('pin:5V'), at('rail:+:3')] },
+    { id:'w2', kind:'wire', color:'black',  ends:[at('pin:GND1'), at('rail:-:3')] },
+    { id:'w3', kind:'wire', color:'yellow', ends:[loose(560,420), loose(640,420)] },
+    { id:'res', kind:'resistor', ends:[at('rail:+:11'), at('h:b:15')] },
+    { id:'led', kind:'led', ends:[at('h:e:15'), at('rail:-:19')] },
+  ];
   return [
     { id:'w1', kind:'wire', color:'red',    ends:[loose(320,420), loose(400,420)] },
     { id:'w2', kind:'wire', color:'black',  ends:[loose(440,420), loose(520,420)] },
@@ -79,7 +89,7 @@ export async function simView(el, app, modeArg){
           <button class="btn" id="check">تحقق</button>
           <button class="btn ghost small" id="replay" aria-label="إعادة الاستماع للتعليمات">🔊 أعد التعليمات</button>
         </div>
-        <div class="row"><button class="btn ghost small" id="undoMove">↶ تراجع عن آخر حركة</button><button class="btn ghost small" id="prevStep" hidden>↩ رجوع إلى الخطوة السابقة</button></div>
+        <div class="row"><button class="btn ghost small" id="undoMove">↶ تراجع عن آخر حركة</button><button class="btn ghost small" id="prevStep" hidden>↩ رجوع إلى الخطوة السابقة</button>${READY ? '<button class="btn ghost small" id="flipLed">⇄ اعكس رجلي اللمبة</button>' : ''}</div>
         <p class="dim" id="rot" hidden>للتحكم الأسهل أدر الجهاز أفقياً.</p>
         <p class="dim" id="tip">اسحب طرف السلك أو رجل القطعة وأفلته فوق الفتحة.</p>
       </aside>
@@ -145,7 +155,9 @@ export async function simView(el, app, modeArg){
     if(ended) return; ended = true;
     if(!completed) recordUnfinished();
     const a = att.finish(completed);
-    const res = app.me ? await app.data.save(a) : { guest:true };
+    // في الرابط الموصّل بحساب غير حساب تدريب (إشراف/إدارة) لا تُحفظ المحاولة ولا تظهر رسالة حفظ
+    const noSave = READY && app.me && app.me.role!=='trainee';
+    const res = noSave ? { skip:true } : app.me ? await app.data.save(a) : { guest:true };
     const errs = a.events.filter(e=>e.kind==='error');
     const panel = $('#panel');
     panel.innerHTML = `<h2>${completed ? 'اكتمل التدريب' : 'انتهت المحاولة دون إكمال'}</h2>
@@ -153,7 +165,7 @@ export async function simView(el, app, modeArg){
       <p class="dim">الوقت: ${Math.round(a.duration_s)} ثانية · الأخطاء: ${errs.length}</p>
       ${completed ? '' : `<p class="state warn">توقف التدريب عند: ${esc((STEP_TEXT[steps[idx]] || [steps[idx]])[0])}. الخطوات بعدها سُجّلت «لم تُنفَّذ».</p>`}
       ${errs.length ? `<div>${errs.map(e=>`<div class="dim">✗ ${esc(errName(e.code))}</div>`).join('')}</div>` : ''}
-      <p class="state ${res.saved?'ok':'warn'}">${res.guest ? 'هذه تجربة بدون حساب، لذلك لم تُحفظ النتيجة.' : res.saved ? 'حُفظت النتيجة في حسابك.' : 'لم تُحفظ بعد (لا اتصال). محفوظة على هذا الجهاز وستُرسل تلقائياً.'}</p>
+      ${res.skip ? '' : `<p class="state ${res.saved?'ok':'warn'}">${res.guest ? 'هذه تجربة بدون حساب، لذلك لم تُحفظ النتيجة.' : res.saved ? 'حُفظت النتيجة في حسابك.' : 'لم تُحفظ بعد (لا اتصال). محفوظة على هذا الجهاز وستُرسل تلقائياً.'}</p>`}
       <div class="row"><button class="btn" id="again">محاولة جديدة</button>${res.guest ? '<a class="btn ghost" href="#/signup">أنشئ حساباً لحفظ نتائجك</a>' : ''}<a class="link" href="#/home">العودة إلى التدريب</a></div>`;
     const qb = $('#quitBox'); if(qb) qb.hidden = true;
     panel.querySelector('#again').onclick = () => simView(el, app, modeArg);
@@ -265,6 +277,13 @@ export async function simView(el, app, modeArg){
 
   $('#check').onclick = check;
   $('#undoMove').onclick = undoMove;
+  // عكس رجلي اللمبة بضغطة (في الرابط الموصّل فقط) لإظهار خطأ القطبية ثم تصحيحه
+  if(READY) $('#flipLed').onclick = () => {
+    if(ended) return;
+    history.push(snap()); movedInStep = true;
+    const e = items.find(i=>i.id==='led').ends; [e[0].node, e[1].node] = [e[1].node, e[0].node];
+    lit = false; flagged = null; setState('', 'عُكست رجلا اللمبة. اضغط تحقق.'); draw();
+  };
   $('#prevStep').onclick = prevStep;
   $('#replay').onclick = () => app.voice.replay();
   // الإنهاء يحتاج تأكيداً: ضغطة خاطئة لا تسجّل محاولة فاشلة
